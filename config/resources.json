@@ -5,6 +5,7 @@
     "lang": "zh-CN",
     "locale": "zh_CN",
     "description": "书站，在线阅读经典书籍。",
+    "launchedAt": "2010-07-13T02:30:01Z",
     "copyright": "© 2026 book.eit.cc",
     "updatedAt": "2026-12-16"
   },
@@ -13,7 +14,7 @@
     "dark": "#0d1117"
   },
   "assets": {
-    "version": "2026-12-16-5",
+    "version": "2026-12-16-6",
     "favicon": "/assets/images/favicon.svg",
     "stylesheets": [
       "/assets/css/style.css"

@@ -18,6 +18,7 @@ export interface ResourceConfig {
     lang: string
     locale: string
     description: string
+    launchedAt: string
     copyright: string
     updatedAt: string
   }

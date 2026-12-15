@@ -540,6 +540,11 @@ p {
   margin: 0;
 }
 
+.site-footer .site-uptime {
+  margin-bottom: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ===== 窄屏适配 ===== */
 @media (max-width: 26rem) {
   .site-header {
