@@ -49,6 +49,12 @@ export interface ResourceConfig {
   contact: {
     email: string
   }
+  sync: {
+    enabled: boolean
+    endpoint: string
+    autoSync: boolean
+    batchSize: number
+  }
   pages: {
     library: {
       title: string

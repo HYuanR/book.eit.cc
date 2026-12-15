@@ -7,7 +7,7 @@
     "build": "nuxt build",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare && node scripts/patch-zreader.cjs"
   },
   "dependencies": {
     "@tiptap/core": "^3.35.2",
@@ -29,6 +29,7 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.20",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0"
   }

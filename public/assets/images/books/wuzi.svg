@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="吴子封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22262a"/>
+      <stop offset="1" stop-color="#101214"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="30%" cy="24%" r="85%">
+      <stop offset="0" stop-color="#b9a577" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#b9a577" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect width="600" height="800" fill="url(#glow)"/>
+  <rect x="30" y="30" width="540" height="740" fill="none" stroke="#eae5da" stroke-width="2" opacity="0.32"/>
+  <rect x="42" y="42" width="516" height="716" fill="none" stroke="#eae5da" stroke-width="1" opacity="0.16"/>
+  <circle cx="300" cy="310" r="165" fill="none" stroke="#eae5da" stroke-width="14" stroke-linecap="round" opacity="0.22" stroke-dasharray="870 170" transform="rotate(-110 300 310)"/>
+  <text x="300" y="345" text-anchor="middle" font-family="'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif" font-size="132" font-weight="700" letter-spacing="10" fill="#eae5da">吴子</text>
+  <text x="300" y="435" text-anchor="middle" font-family="'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif" font-size="40" letter-spacing="8" fill="#eae5da" fill-opacity="0.78">吴起</text>
+  <line x1="220" y1="485" x2="380" y2="485" stroke="#b9a577" stroke-opacity="0.75" stroke-width="2"/>
+  <text x="300" y="540" text-anchor="middle" font-family="'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif" font-size="22" letter-spacing="5" fill="#eae5da" fill-opacity="0.62">图国治兵</text>
+  <rect x="446" y="596" width="64" height="64" rx="4" fill="#5b2a2a" opacity="0.92"/>
+  <text x="478" y="622" text-anchor="middle" font-family="'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif" font-size="20" fill="#f7efe0">吴</text>
+  <text x="478" y="648" text-anchor="middle" font-family="'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', serif" font-size="20" fill="#f7efe0">子</text>
+</svg>

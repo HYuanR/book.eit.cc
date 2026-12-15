@@ -1,4 +1,5 @@
 import zhCN from '../i18n/zh-CN.json'
+import { writeClientPreference } from '../utils/clientCache'
 
 export type LocaleCode = 'zh-CN' | 'en-US'
 
@@ -37,11 +38,7 @@ export function useLocale() {
     locale.value = code
 
     if (import.meta.client) {
-      try {
-        localStorage.setItem(LOCALE_STORAGE_KEY, code)
-      } catch {
-        // 忽略本地存储异常
-      }
+      writeClientPreference('locale', code)
       document.documentElement.lang = code === 'en-US' ? 'en' : 'zh-CN'
     }
   }

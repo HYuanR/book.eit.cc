@@ -1,3 +1,5 @@
+import { readClientPreference, writeClientPreference } from '../utils/clientCache'
+
 export type ThemeMode = 'light' | 'dark'
 
 export const THEME_STORAGE_KEY = 'book-theme'
@@ -9,12 +11,8 @@ export function useTheme() {
   function readStoredTheme(): ThemeMode | null {
     if (!import.meta.client) return null
 
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
-      return saved === 'light' || saved === 'dark' ? saved : null
-    } catch {
-      return null
-    }
+    const saved = readClientPreference('theme')
+    return saved === 'light' || saved === 'dark' ? saved : null
   }
 
   function applyTheme(mode: ThemeMode, persist = true) {
@@ -27,11 +25,7 @@ export function useTheme() {
     document.documentElement.classList.toggle('light', mode === 'light')
 
     if (persist) {
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, mode)
-      } catch {
-        // 无痕模式或禁用本地存储时忽略持久化异常
-      }
+      writeClientPreference('theme', mode)
     }
   }
 

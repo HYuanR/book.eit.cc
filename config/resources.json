@@ -14,7 +14,7 @@
     "dark": "#0f1211"
   },
   "assets": {
-    "version": "2026-12-16-12",
+    "version": "2026-12-16-13",
     "favicon": "/assets/images/favicon.svg",
     "stylesheets": [
       "/assets/css/style.css"
@@ -69,6 +69,12 @@
   ],
   "contact": {
     "email": "imphrt@outlook.com"
+  },
+  "sync": {
+    "enabled": false,
+    "endpoint": "",
+    "autoSync": true,
+    "batchSize": 100
   },
   "pages": {
     "library": {

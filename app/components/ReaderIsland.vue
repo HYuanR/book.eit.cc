@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BookMeta, TocEntry } from 'zreader/react'
 import type { Root } from 'react-dom/client'
+import { getReaderSyncAdapter, readClientPreference, writeClientPreference } from '../utils/clientCache'
 
 const props = defineProps<{
   books: BookMeta[]
@@ -46,10 +47,8 @@ function syncThemeFromClass() {
     root.dataset.theme = mode
   }
 
-  try {
-    localStorage.setItem('book-theme', mode)
-  } catch {
-    // 忽略无痕模式或禁用本地存储时的异常
+  if (readClientPreference('theme') !== mode) {
+    writeClientPreference('theme', mode)
   }
 
   emit('themeChange', mode)
@@ -63,6 +62,10 @@ onMounted(async () => {
     const React = (await import('react')).default
     const { createRoot } = await import('react-dom/client')
     const { ReaderProvider, Reader } = await import('zreader/react')
+
+    // 所有 zreader 数据写入都通过可同步的存储适配器：保留 book:v1:* 旧缓存，
+    // 同时把高亮/笔记、书签、进度、草稿等变更记录到 outbox，供后续云端同步使用。
+    const readerAdapter = getReaderSyncAdapter()
 
     // 进入阅读器时让 zreader 主题与当前站点主题保持一致
     try {
@@ -88,6 +91,7 @@ onMounted(async () => {
         {
           books: props.books,
           options,
+          adapter: readerAdapter,
           hrefFor,
           manageTheme: true,
         },
