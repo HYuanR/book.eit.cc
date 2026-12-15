@@ -1,8 +1,23 @@
-import resources from './config/resources.json'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-const chapterRoutes = resources.chapters.flatMap((chapter) => [
-  `/chapter/${chapter.slug}/`,
-  `/api/chapters/${chapter.slug}.json`,
+interface BookConfig {
+  id: string
+  chapters: Array<{ slug: string }>
+}
+
+const booksDir = join(process.cwd(), 'config', 'books')
+const books = readdirSync(booksDir)
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => JSON.parse(readFileSync(join(booksDir, file), 'utf8')) as BookConfig)
+
+const libraryRoutes = books.flatMap((book) => [
+  `/books/${book.id}/`,
+  `/api/books/${book.id}.json`,
+  ...book.chapters.flatMap((chapter) => [
+    `/books/${book.id}/${chapter.slug}/`,
+    `/api/books/${book.id}/chapters/${chapter.slug}.json`,
+  ]),
 ])
 
 export default defineNuxtConfig({
@@ -16,8 +31,8 @@ export default defineNuxtConfig({
     prerender: {
       routes: [
         '/',
-        '/chapter/',
-        ...chapterRoutes,
+        '/api/books.json',
+        ...libraryRoutes,
         '/robots.txt',
         '/sitemap.xml',
         '/resources.json',

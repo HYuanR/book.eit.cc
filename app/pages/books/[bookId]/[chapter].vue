@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { TocEntry } from 'zreader/react'
+import type { BookManifest } from '~/composables/useBook'
 
 definePageMeta({ layout: false })
 
 interface ChapterContent {
+  bookId: string
   slug: string
   html: string
   toc: TocEntry[]
@@ -11,10 +13,21 @@ interface ChapterContent {
 }
 
 const route = useRoute()
-const resources = useResources()
-const slug = String(route.params.slug)
-const chapter = resources.chapters.find((item) => item.slug === slug)
+const config = useResources()
+const bookId = String(route.params.bookId)
+const chapterSlug = String(route.params.chapter)
 
+const { data: book } = await useFetch<BookManifest>(`/api/books/${bookId}.json`)
+if (!book.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Book Not Found',
+    fatal: true,
+  })
+}
+
+const currentBook = book.value
+const chapter = currentBook.chapters.find((item) => item.slug === chapterSlug)
 if (!chapter) {
   throw createError({
     statusCode: 404,
@@ -27,13 +40,15 @@ const currentChapter = chapter
 const displayTitle = currentChapter.label
   ? `${currentChapter.label} ${currentChapter.title}`
   : currentChapter.title
-const { book, books } = useBookCatalog()
+
+const { book: bookMeta, books } = useBookCatalog(currentBook)
 const { theme, setTheme } = useTheme()
-const pagePath = `/chapter/${currentChapter.slug}/`
+const bookHref = `/books/${currentBook.id}/`
+const pagePath = `/books/${currentBook.id}/${currentChapter.slug}/`
 
 const { url } = usePageSeo({
   title: displayTitle,
-  description: currentChapter.description ?? resources.book.description,
+  description: currentChapter.description ?? currentBook.description,
   path: pagePath,
 })
 
@@ -45,12 +60,13 @@ useHead({
         '@context': 'https://schema.org',
         '@type': 'Chapter',
         name: displayTitle,
-        description: currentChapter.description,
+        description: currentChapter.description ?? currentBook.description,
         url,
         isPartOf: {
           '@type': 'Book',
-          name: book.title,
-          author: book.authors.map((name) => ({ '@type': 'Person', name })),
+          name: bookMeta.title,
+          url: `${config.site.url}${bookHref}`,
+          author: bookMeta.authors.map((name) => ({ '@type': 'Person', name })),
         },
       }),
     },
@@ -58,7 +74,7 @@ useHead({
 })
 
 const { data: content } = await useFetch<ChapterContent>(
-  `/api/chapters/${currentChapter.slug}.json`,
+  `/api/books/${currentBook.id}/chapters/${currentChapter.slug}.json`,
 )
 
 if (!content.value) {
@@ -83,7 +99,7 @@ function handleThemeChange(mode: 'light' | 'dark') {
     <div v-show="readerReady" class="zreader-host">
       <ReaderIsland
         :books="books"
-        :book-id="book.id"
+        :book-id="bookMeta.id"
         :chapter-id="currentChapter.slug"
         :html="content!.html"
         :toc="content!.toc"
@@ -96,8 +112,8 @@ function handleThemeChange(mode: 'light' | 'dark') {
 
     <div v-if="!readerReady" class="reader-fallback">
       <nav class="reader-fallback-nav" aria-label="阅读导航">
-        <NuxtLink to="/chapter/">← 章节目录</NuxtLink>
-        <span>{{ currentChapter.title }}</span>
+        <NuxtLink :to="bookHref">← {{ currentBook.title }}</NuxtLink>
+        <span>{{ displayTitle }}</span>
       </nav>
       <article class="prose reader-fallback-content">
         <h1>{{ displayTitle }}</h1>

@@ -1,19 +1,24 @@
 import resources from '../../config/resources.json'
+import { loadBooks } from '../utils/library'
 
 export default defineEventHandler((event) => {
   setResponseHeader(event, 'content-type', 'application/xml; charset=utf-8')
 
   const baseUrl = resources.site.url.replace(/\/$/, '')
   const defaultLastmod = resources.site.updatedAt
+
   const entries = [
     { loc: `${baseUrl}/`, lastmod: defaultLastmod },
-    { loc: `${baseUrl}/chapter/`, lastmod: defaultLastmod },
-    ...resources.chapters.map((chapter) => ({
-      loc: chapter.href.startsWith('http')
-        ? chapter.href
-        : `${baseUrl}${chapter.href.startsWith('/') ? '' : '/'}${chapter.href}`,
-      lastmod: chapter.updatedAt || defaultLastmod,
-    })),
+    ...loadBooks().flatMap((book) => {
+      const bookLastmod = book.updatedAt || defaultLastmod
+      return [
+        { loc: `${baseUrl}/books/${book.id}/`, lastmod: bookLastmod },
+        ...book.chapters.map((chapter) => ({
+          loc: `${baseUrl}/books/${book.id}/${chapter.slug}/`,
+          lastmod: chapter.updatedAt || bookLastmod,
+        })),
+      ]
+    }),
   ]
 
   const urls = entries

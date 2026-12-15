@@ -21,6 +21,17 @@ const hostEl = ref<HTMLElement | null>(null)
 let reactRoot: Root | null = null
 let themeObserver: MutationObserver | null = null
 
+function hrefFor(_bookId: string, chapterId?: string, hash?: string) {
+  const base = chapterId
+    ? `/books/${encodeURIComponent(props.bookId)}/${encodeURIComponent(chapterId)}/`
+    : `/books/${encodeURIComponent(props.bookId)}/`
+  return hash ? `${base}#${hash}` : base
+}
+
+function backHref() {
+  return `/books/${encodeURIComponent(props.bookId)}/`
+}
+
 function syncThemeFromClass() {
   const root = document.documentElement
   const mode = root.classList.contains('dark')
@@ -64,7 +75,7 @@ onMounted(async () => {
     document.documentElement.classList.toggle('light', props.initialTheme === 'light')
 
     const options = {
-      basePath: '/chapter',
+      basePath: '/books',
       storagePrefix: 'book',
       themes: ['light', 'dark'],
       defaultTheme: props.initialTheme,
@@ -77,7 +88,7 @@ onMounted(async () => {
         {
           books: props.books,
           options,
-          hrefFor: readerHrefFor,
+          hrefFor,
           manageTheme: true,
         },
         React.createElement(Reader, {
@@ -86,7 +97,7 @@ onMounted(async () => {
           html: props.html,
           toc: props.toc,
           contentHash: props.contentHash,
-          backHref: '/chapter/',
+          backHref: backHref(),
         }),
       ),
     )

@@ -1,6 +1,6 @@
 # book.eit.cc
 
-基于 Nuxt 4 + Vue 3 的纯静态书站，阅读器使用 [zreader](https://github.com/Alchemyst-ai/zreader)（React 岛接入），通过 GitHub Actions 构建并部署到 GitHub Pages。
+基于 Nuxt 4 + Vue 3 的纯静态书站，支持多书籍书库、zreader 阅读器（React 岛接入），通过 GitHub Actions 构建并部署到 GitHub Pages。
 
 ## 本地开发
 
@@ -18,69 +18,90 @@ book.eit.cc/
 ├── app/                    # Nuxt 应用源码
 │   ├── app.vue             # 根组件，注入全局 head
 │   ├── error.vue           # 错误页
-│   ├── components/         # 公共组件（头部、页脚、zreader React 岛）
-│   ├── composables/        # useResources / useTheme / useBook 等组合式函数
+│   ├── components/         # 公共组件（头部、页脚、封面、zreader React 岛）
+│   ├── composables/        # useResources / useTheme / useBook / useUptime 等
 │   ├── layouts/            # 页面布局
-│   └── pages/              # 页面路由（首页、章节目录、章节阅读页）
+│   └── pages/
+│       ├── index.vue                 # 书库首页
+│       └── books/[bookId]/
+│           ├── index.vue             # 书籍详情 + 章节目录
+│           └── [chapter].vue         # 章节阅读页
 ├── config/
-│   └── resources.json      # 全站静态资源与配置表
+│   ├── resources.json      # 全站配置（站点信息、主题、资源表、导航、页面文案）
+│   └── books/
+│       └── daodejing.json  # 单本书籍元数据 + 章节清单
 ├── content/
-│   └── chapters/           # 章节正文 Markdown 源文件（<slug>.md）
+│   └── books/
+│       └── daodejing/      # 章节正文 Markdown（<slug>.md）
 ├── public/                 # 原样复制到输出目录的静态文件
 │   ├── CNAME
 │   └── assets/
 │       ├── css/style.css
-│       └── images/favicon.svg
+│       └── images/
+│           ├── favicon.svg
+│           └── books/daodejing.svg
 ├── server/
-│   └── routes/             # robots.txt / sitemap.xml / resources.json / 章节数据接口
+│   ├── routes/             # 静态生成的 robots / sitemap / resources / 书库数据接口
+│   └── utils/library.ts    # 读取 config/books 与章节内容
 ├── .github/workflows/      # GitHub Actions 自动部署
 ├── nuxt.config.ts
 ├── package.json
 └── tsconfig.json
 ```
 
-## config/resources.json 说明
+## 多书籍结构
 
-所有页面、组件和静态路由都从 `config/resources.json` 读取配置：
-
-- `site`：站点名称、域名、语言、描述、上线时间（`launchedAt`，取 eit.cc 域名注册时间 `2010-07-13T02:30:01Z`）、版权、更新时间
-- `book`：书籍 id、书名、作者、简介（阅读器书目标题与作者取自这里）
-- `theme`：浅色/深色浏览器主题色
-- `assets`：favicon、样式表、脚本路径和缓存版本号
-- `navigation`：顶部导航
-- `pages`：首页与章节目录页文案
-- `chapters`：章节列表，格式示例：
+### 1. 书籍清单：`config/books/<bookId>.json`
 
 ```json
 {
-  "slug": "01",
-  "title": "第 1 章 章节标题",
-  "description": "章节摘要",
-  "label": "第 1 章",
-  "number": "1",
-  "part": "道经",
-  "href": "/chapter/01/",
-  "updatedAt": "2026-12-16"
+  "id": "daodejing",
+  "title": "道德经",
+  "author": "老子",
+  "description": "书籍简介",
+  "cover": "/assets/images/books/daodejing.svg",
+  "tags": ["道家", "先秦", "哲学"],
+  "order": 1,
+  "updatedAt": "2026-12-16",
+  "chapters": [
+    {
+      "slug": "01",
+      "title": "道可道，非常道",
+      "description": "章节摘要",
+      "label": "第 1 章",
+      "number": "1",
+      "part": "道经",
+      "updatedAt": "2026-12-16"
+    }
+  ]
 }
 ```
 
+`cover` 可省略：没有封面图时会自动使用 CSS 排版生成文字封面。`part` 可用来给章节分组（如道经/德经），未填写则不显示分组标题。
+
+### 2. 章节正文：`content/books/<bookId>/<slug>.md`
+
+- 只写正文 Markdown，不要写一级标题（阅读器会自动显示章节标题）
+- 章节链接自动生成为 `/books/<bookId>/<slug>/`
+- `nuxt.config.ts` 会自动扫描 `config/books/*.json` 并生成所有书籍页、章节页和对应 JSON 接口的静态预渲染路由
+
+### 3. 添加一本新书
+
+1. 新建 `config/books/<bookId>.json`
+2. 新建 `content/books/<bookId>/` 并放入章节 Markdown
+3. 需要封面可在 `public/assets/images/books/` 放一张图并写入 `cover`
+4. 推送到 `main`，GitHub Actions 会自动构建部署
+
+## 全站配置：`config/resources.json`
+
+- `site`：站点名称、域名、语言、描述、上线时间（`launchedAt`，取 eit.cc 域名注册时间 `2010-07-13T02:30:01Z`）、版权、更新时间
+- `theme`：浅色/深色浏览器主题色
+- `assets`：favicon、样式表、脚本路径和缓存版本号
+- `navigation`：顶部导航
+- `pages`：书库首页与书籍页文案
+
 修改配置后提交推送，GitHub Actions 会自动重新生成并部署。
 `assets.version` 变化会给 CSS/JS/favicon 链接追加新的 `?v=` 参数，用于刷新浏览器缓存。
-
-## 章节与阅读器
-
-- 正文写在各章节的 Markdown 文件：`content/chapters/<slug>.md`
-- 在 `config/resources.json` 的 `chapters` 中登记章节元数据，`nuxt.config.ts` 会自动把所有章节加入静态预渲染路由
-- `server/routes/api/chapters/[slug].json.ts` 在构建时用 `zreader/content` 的 `renderMarkdown` 渲染正文并输出静态 JSON
-- `app/pages/chapter/[slug].vue` 服务端先输出完整正文作为首屏与 SEO 兜底，客户端再挂载 `app/components/ReaderIsland.vue` 中的 zreader 阅读器接管高亮、笔记、书签、进度、设置等交互
-- 阅读器 UI 懒加载 `zreader/styles.css` 和 React/zreader 依赖，只在章节页加载
-- 主题与站点主题同步（`light` / `dark`），zreader 内切换会写回 `localStorage` 的 `book-theme`
-
-### 添加新章节
-
-1. 在 `content/chapters/` 新建 `<slug>.md`（正文不要重复写一级标题，阅读器会自动显示章节标题）
-2. 在 `config/resources.json` 的 `chapters` 中添加对应元数据
-3. 推送到 `main`，等待 GitHub Actions 构建部署
 
 ## 主题切换
 
@@ -89,3 +110,11 @@ book.eit.cc/
 - 首次访问未手动选择时跟随系统 `prefers-color-scheme`
 - `app/plugins/theme.client.ts` 负责初始化与多标签页同步
 - 头部按钮调用 `toggleTheme()`；`useGlobalHead()` 会同步更新 `theme-color`
+
+## 页面与数据接口
+
+- `/`：书库首页，响应式书籍卡片网格，支持按书名、作者、标签搜索
+- `/books/<bookId>/`：书籍详情页，展示封面、作者、简介、标签、分组章节目录
+- `/books/<bookId>/<chapter>/`：章节阅读页，服务端输出静态正文兜底，客户端挂载 zreader 阅读器接管高亮、笔记、书签、进度、设置等交互
+- `/api/books.json`、`/api/books/<bookId>.json`、`/api/books/<bookId>/chapters/<slug>.json`：构建时生成的书库/书籍/章节静态数据
+- `/robots.txt`、`/sitemap.xml`、`/resources.json`：构建时生成

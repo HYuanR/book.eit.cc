@@ -22,12 +22,6 @@ export interface ResourceConfig {
     copyright: string
     updatedAt: string
   }
-  book: {
-    id: string
-    title: string
-    author: string
-    description: string
-  }
   theme: {
     light: string
     dark: string
@@ -46,17 +40,18 @@ export interface ResourceConfig {
     to: string
   }>
   pages: {
-    home: {
-      intro: string
-      cta: string
-    }
-    chapters: {
+    library: {
       title: string
+      heading: string
       description: string
+      searchPlaceholder: string
       empty: string
     }
+    book: {
+      chaptersTitle: string
+      startReading: string
+    }
   }
-  chapters: ChapterItem[]
 }
 
 export function useResources(): ResourceConfig {

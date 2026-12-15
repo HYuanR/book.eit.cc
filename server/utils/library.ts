@@ -1,0 +1,74 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+export interface BookChapter {
+  slug: string
+  title: string
+  description?: string
+  label?: string
+  number?: string
+  part?: string
+  updatedAt?: string
+}
+
+export interface BookManifest {
+  id: string
+  title: string
+  author: string
+  description: string
+  cover?: string
+  tags?: string[]
+  order?: number
+  updatedAt?: string
+  chapters: BookChapter[]
+}
+
+export interface BookSummary {
+  id: string
+  title: string
+  author: string
+  description: string
+  cover?: string
+  tags: string[]
+  updatedAt?: string
+  chapterCount: number
+}
+
+function booksDirectory() {
+  return join(process.cwd(), 'config', 'books')
+}
+
+export function loadBooks(): BookManifest[] {
+  const dir = booksDirectory()
+  if (!existsSync(dir)) return []
+
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as BookManifest)
+    .sort(
+      (a, b) =>
+        (a.order ?? 9999) - (b.order ?? 9999)
+        || a.title.localeCompare(b.title, 'zh-CN'),
+    )
+}
+
+export function loadBook(bookId: string): BookManifest | undefined {
+  return loadBooks().find((book) => book.id === bookId)
+}
+
+export function toBookSummary(book: BookManifest): BookSummary {
+  return {
+    id: book.id,
+    title: book.title,
+    author: book.author,
+    description: book.description,
+    cover: book.cover,
+    tags: book.tags ?? [],
+    updatedAt: book.updatedAt,
+    chapterCount: book.chapters.length,
+  }
+}
+
+export function chapterFilePath(bookId: string, slug: string) {
+  return join(process.cwd(), 'content', 'books', bookId, `${slug}.md`)
+}

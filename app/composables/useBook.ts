@@ -1,14 +1,46 @@
 import type { BookMeta } from 'zreader/react'
 
-export function useBookCatalog() {
-  const config = useResources()
+export interface BookChapterItem {
+  slug: string
+  title: string
+  description?: string
+  label?: string
+  number?: string
+  part?: string
+  updatedAt?: string
+}
 
-  const book: BookMeta = {
-    id: config.book.id,
-    title: config.book.title,
-    authors: config.book.author ? [config.book.author] : [],
-    description: config.book.description,
-    chapters: config.chapters.map((chapter, index) => ({
+export interface BookManifest {
+  id: string
+  title: string
+  author: string
+  description: string
+  cover?: string
+  tags?: string[]
+  order?: number
+  updatedAt?: string
+  chapters: BookChapterItem[]
+}
+
+export interface BookSummary {
+  id: string
+  title: string
+  author: string
+  description: string
+  cover?: string
+  tags: string[]
+  updatedAt?: string
+  chapterCount: number
+}
+
+export function useBookCatalog(book: BookManifest) {
+  const meta: BookMeta = {
+    id: book.id,
+    title: book.title,
+    authors: book.author ? [book.author] : [],
+    description: book.description,
+    cover: book.cover,
+    chapters: book.chapters.map((chapter, index) => ({
       id: chapter.slug,
       title: chapter.title,
       order: index + 1,
@@ -20,14 +52,7 @@ export function useBookCatalog() {
   }
 
   return {
-    book,
-    books: [book],
+    book: meta,
+    books: [meta],
   }
-}
-
-export function readerHrefFor(_bookId: string, chapterId?: string, hash?: string) {
-  if (!chapterId) return '/chapter/'
-
-  const base = `/chapter/${encodeURIComponent(chapterId)}/`
-  return hash ? `${base}#${hash}` : base
 }
