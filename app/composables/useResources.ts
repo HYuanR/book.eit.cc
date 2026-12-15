@@ -6,6 +6,7 @@ export interface ChapterItem {
   description?: string
   label?: string
   number?: string
+  part?: string
   href: string
   updatedAt?: string
 }
@@ -17,9 +18,14 @@ export interface ResourceConfig {
     lang: string
     locale: string
     description: string
-    author: string
     copyright: string
     updatedAt: string
+  }
+  book: {
+    id: string
+    title: string
+    author: string
+    description: string
   }
   theme: {
     light: string

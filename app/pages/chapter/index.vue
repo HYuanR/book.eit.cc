@@ -48,7 +48,12 @@ useHead({
 
     <ol v-if="config.chapters.length" class="chapter-list">
       <li v-for="chapter in config.chapters" :key="chapter.href">
-        <NuxtLink :to="chapter.href">{{ chapter.title }}</NuxtLink>
+        <NuxtLink :to="chapter.href">
+          <span class="chapter-list-title">
+            <span v-if="chapter.label" class="chapter-list-label">{{ chapter.label }}</span>
+            <span>{{ chapter.title }}</span>
+          </span>
+        </NuxtLink>
       </li>
     </ol>
     <p v-else class="empty-state">{{ page.empty }}</p>

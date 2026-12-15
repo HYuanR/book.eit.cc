@@ -1,20 +1,19 @@
 import type { BookMeta } from 'zreader/react'
 
-export const BOOK_ID = 'main'
-
 export function useBookCatalog() {
   const config = useResources()
 
   const book: BookMeta = {
-    id: BOOK_ID,
-    title: config.site.name,
-    authors: config.site.author ? [config.site.author] : [],
-    description: config.site.description,
+    id: config.book.id,
+    title: config.book.title,
+    authors: config.book.author ? [config.book.author] : [],
+    description: config.book.description,
     chapters: config.chapters.map((chapter, index) => ({
       id: chapter.slug,
       title: chapter.title,
       order: index + 1,
       description: chapter.description,
+      part: chapter.part,
       label: chapter.label ?? `第 ${index + 1} 章`,
       number: chapter.number ?? String(index + 1),
     })),

@@ -347,6 +347,20 @@ p {
   transform: translateX(3px);
 }
 
+.chapter-list-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  min-width: 0;
+}
+
+.chapter-list-label {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.875em;
+}
+
 .empty-state {
   color: var(--muted);
 }

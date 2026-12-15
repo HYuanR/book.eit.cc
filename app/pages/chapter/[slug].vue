@@ -24,13 +24,16 @@ if (!chapter) {
 }
 
 const currentChapter = chapter
+const displayTitle = currentChapter.label
+  ? `${currentChapter.label} ${currentChapter.title}`
+  : currentChapter.title
 const { book, books } = useBookCatalog()
 const { theme, setTheme } = useTheme()
 const pagePath = `/chapter/${currentChapter.slug}/`
 
 const { url } = usePageSeo({
-  title: currentChapter.title,
-  description: currentChapter.description ?? resources.site.description,
+  title: displayTitle,
+  description: currentChapter.description ?? resources.book.description,
   path: pagePath,
 })
 
@@ -41,7 +44,7 @@ useHead({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Chapter',
-        name: currentChapter.title,
+        name: displayTitle,
         description: currentChapter.description,
         url,
         isPartOf: {
@@ -97,7 +100,7 @@ function handleThemeChange(mode: 'light' | 'dark') {
         <span>{{ currentChapter.title }}</span>
       </nav>
       <article class="prose reader-fallback-content">
-        <h1>{{ currentChapter.title }}</h1>
+        <h1>{{ displayTitle }}</h1>
         <div v-html="content!.html" />
       </article>
     </div>

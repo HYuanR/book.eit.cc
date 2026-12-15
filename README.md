@@ -43,7 +43,8 @@ book.eit.cc/
 
 所有页面、组件和静态路由都从 `config/resources.json` 读取配置：
 
-- `site`：站点名称、域名、语言、描述、作者、版权、更新时间
+- `site`：站点名称、域名、语言、描述、版权、更新时间
+- `book`：书籍 id、书名、作者、简介（阅读器书目标题与作者取自这里）
 - `theme`：浅色/深色浏览器主题色
 - `assets`：favicon、样式表、脚本路径和缓存版本号
 - `navigation`：顶部导航
@@ -57,6 +58,7 @@ book.eit.cc/
   "description": "章节摘要",
   "label": "第 1 章",
   "number": "1",
+  "part": "道经",
   "href": "/chapter/01/",
   "updatedAt": "2026-12-16"
 }
