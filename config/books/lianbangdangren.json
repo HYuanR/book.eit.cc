@@ -1,0 +1,696 @@
+{
+  "id": "lianbangdangren",
+  "title": "联邦党人文集",
+  "author": "亚历山大·汉密尔顿、詹姆斯·麦迪逊、约翰·杰伊",
+  "description": "《联邦党人文集》由汉密尔顿、麦迪逊与杰伊以“普布利乌斯”为笔名发表，系统阐述美国宪法与联邦制度的设计理念。本电子版为英文公版文本。",
+  "tags": [
+    "政治",
+    "宪政",
+    "美国"
+  ],
+  "order": 9,
+  "updatedAt": "2026-12-16",
+  "chapters": [
+    {
+      "slug": "01",
+      "title": "Federalist No. 1",
+      "description": "联邦党人文集 第 1 篇：General Introduction For the Independent Journal. Saturday, October 27…",
+      "label": "第 1 篇",
+      "number": "1",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "02",
+      "title": "Federalist No. 2",
+      "description": "联邦党人文集 第 2 篇：Concerning Dangers from Foreign Force and Influence For the Independen…",
+      "label": "第 2 篇",
+      "number": "2",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "03",
+      "title": "Federalist No. 3",
+      "description": "联邦党人文集 第 3 篇：The Same Subject Continued (Concerning Dangers From Foreign Force and …",
+      "label": "第 3 篇",
+      "number": "3",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "04",
+      "title": "Federalist No. 4",
+      "description": "联邦党人文集 第 4 篇：The Same Subject Continued (Concerning Dangers From Foreign Force and …",
+      "label": "第 4 篇",
+      "number": "4",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "05",
+      "title": "Federalist No. 5",
+      "description": "联邦党人文集 第 5 篇：The Same Subject Continued (Concerning Dangers From Foreign Force and …",
+      "label": "第 5 篇",
+      "number": "5",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "06",
+      "title": "Federalist No. 6",
+      "description": "联邦党人文集 第 6 篇：Concerning Dangers from Dissensions Between the States For the Indepen…",
+      "label": "第 6 篇",
+      "number": "6",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "07",
+      "title": "Federalist No. 7",
+      "description": "联邦党人文集 第 7 篇：The Same Subject Continued (Concerning Dangers from Dissensions Betwee…",
+      "label": "第 7 篇",
+      "number": "7",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "08",
+      "title": "Federalist No. 8",
+      "description": "联邦党人文集 第 8 篇：The Consequences of Hostilities Between the States From the New York P…",
+      "label": "第 8 篇",
+      "number": "8",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "09",
+      "title": "Federalist No. 9",
+      "description": "联邦党人文集 第 9 篇：The Union as a Safeguard Against Domestic Faction and Insurrection For…",
+      "label": "第 9 篇",
+      "number": "9",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "10",
+      "title": "Federalist No. 10",
+      "description": "联邦党人文集 第 10 篇：The Same Subject Continued (The Union as a Safeguard Against Domestic …",
+      "label": "第 10 篇",
+      "number": "10",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "11",
+      "title": "Federalist No. 11",
+      "description": "联邦党人文集 第 11 篇：The Utility of the Union in Respect to Commercial Relations and a Navy…",
+      "label": "第 11 篇",
+      "number": "11",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "12",
+      "title": "Federalist No. 12",
+      "description": "联邦党人文集 第 12 篇：The Utility of the Union In Respect to Revenue From the New York Packe…",
+      "label": "第 12 篇",
+      "number": "12",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "13",
+      "title": "Federalist No. 13",
+      "description": "联邦党人文集 第 13 篇：Advantage of the Union in Respect to Economy in Government For the Ind…",
+      "label": "第 13 篇",
+      "number": "13",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "14",
+      "title": "Federalist No. 14",
+      "description": "联邦党人文集 第 14 篇：Objections to the Proposed Constitution From Extent of Territory Answe…",
+      "label": "第 14 篇",
+      "number": "14",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "15",
+      "title": "Federalist No. 15",
+      "description": "联邦党人文集 第 15 篇：The Insufficiency of the Present Confederation to Preserve the Union F…",
+      "label": "第 15 篇",
+      "number": "15",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "16",
+      "title": "Federalist No. 16",
+      "description": "联邦党人文集 第 16 篇：The Same Subject Continued (The Insufficiency of the Present Confedera…",
+      "label": "第 16 篇",
+      "number": "16",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "17",
+      "title": "Federalist No. 17",
+      "description": "联邦党人文集 第 17 篇：The Same Subject Continued (The Insufficiency of the Present Confedera…",
+      "label": "第 17 篇",
+      "number": "17",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "18",
+      "title": "Federalist No. 18",
+      "description": "联邦党人文集 第 18 篇：The Same Subject Continued (The Insufficiency of the Present Confedera…",
+      "label": "第 18 篇",
+      "number": "18",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "19",
+      "title": "Federalist No. 19",
+      "description": "联邦党人文集 第 19 篇：The Same Subject Continued (The Insufficiency of the Present Confedera…",
+      "label": "第 19 篇",
+      "number": "19",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "20",
+      "title": "Federalist No. 20",
+      "description": "联邦党人文集 第 20 篇：The Same Subject Continued (The Insufficiency of the Present Confedera…",
+      "label": "第 20 篇",
+      "number": "20",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "21",
+      "title": "Federalist No. 21",
+      "description": "联邦党人文集 第 21 篇：Other Defects of the Present Confederation For the Independent Journal…",
+      "label": "第 21 篇",
+      "number": "21",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "22",
+      "title": "Federalist No. 22",
+      "description": "联邦党人文集 第 22 篇：The Same Subject Continued (Other Defects of the Present Confederation…",
+      "label": "第 22 篇",
+      "number": "22",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "23",
+      "title": "Federalist No. 23",
+      "description": "联邦党人文集 第 23 篇：The Necessity of a Government as Energetic as the One Proposed to the …",
+      "label": "第 23 篇",
+      "number": "23",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "24",
+      "title": "Federalist No. 24",
+      "description": "联邦党人文集 第 24 篇：The Powers Necessary to the Common Defense Further Considered For the …",
+      "label": "第 24 篇",
+      "number": "24",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "25",
+      "title": "Federalist No. 25",
+      "description": "联邦党人文集 第 25 篇：The Same Subject Continued (The Powers Necessary to the Common Defense…",
+      "label": "第 25 篇",
+      "number": "25",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "26",
+      "title": "Federalist No. 26",
+      "description": "联邦党人文集 第 26 篇：The Idea of Restraining the Legislative Authority in Regard to the Com…",
+      "label": "第 26 篇",
+      "number": "26",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "27",
+      "title": "Federalist No. 27",
+      "description": "联邦党人文集 第 27 篇：The Same Subject Continued (The Idea of Restraining the Legislative Au…",
+      "label": "第 27 篇",
+      "number": "27",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "28",
+      "title": "Federalist No. 28",
+      "description": "联邦党人文集 第 28 篇：The Same Subject Continued (The Idea of Restraining the Legislative Au…",
+      "label": "第 28 篇",
+      "number": "28",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "29",
+      "title": "Federalist No. 29",
+      "description": "联邦党人文集 第 29 篇：Concerning the Militia From the New York Packet. Wednesday, January 9,…",
+      "label": "第 29 篇",
+      "number": "29",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "30",
+      "title": "Federalist No. 30",
+      "description": "联邦党人文集 第 30 篇：Concerning the General Power of Taxation From the New York Packet. Fri…",
+      "label": "第 30 篇",
+      "number": "30",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "31",
+      "title": "Federalist No. 31",
+      "description": "联邦党人文集 第 31 篇：The Same Subject Continued (Concerning the General Power of Taxation) …",
+      "label": "第 31 篇",
+      "number": "31",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "32",
+      "title": "Federalist No. 32",
+      "description": "联邦党人文集 第 32 篇：The Same Subject Continued (Concerning the General Power of Taxation) …",
+      "label": "第 32 篇",
+      "number": "32",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "33",
+      "title": "Federalist No. 33",
+      "description": "联邦党人文集 第 33 篇：The Same Subject Continued (Concerning the General Power of Taxation) …",
+      "label": "第 33 篇",
+      "number": "33",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "34",
+      "title": "Federalist No. 34",
+      "description": "联邦党人文集 第 34 篇：The Same Subject Continued (Concerning the General Power of Taxation) …",
+      "label": "第 34 篇",
+      "number": "34",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "35",
+      "title": "Federalist No. 35",
+      "description": "联邦党人文集 第 35 篇：The Same Subject Continued (Concerning the General Power of Taxation) …",
+      "label": "第 35 篇",
+      "number": "35",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "36",
+      "title": "Federalist No. 36",
+      "description": "联邦党人文集 第 36 篇：The Same Subject Continued (Concerning the General Power of Taxation) …",
+      "label": "第 36 篇",
+      "number": "36",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "37",
+      "title": "Federalist No. 37",
+      "description": "联邦党人文集 第 37 篇：Concerning the Difficulties of the Convention in Devising a Proper For…",
+      "label": "第 37 篇",
+      "number": "37",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "38",
+      "title": "Federalist No. 38",
+      "description": "联邦党人文集 第 38 篇：The Same Subject Continued, and the Incoherence of the Objections to t…",
+      "label": "第 38 篇",
+      "number": "38",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "39",
+      "title": "Federalist No. 39",
+      "description": "联邦党人文集 第 39 篇：The Conformity of the Plan to Republican Principles For the Independen…",
+      "label": "第 39 篇",
+      "number": "39",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "40",
+      "title": "Federalist No. 40",
+      "description": "联邦党人文集 第 40 篇：On the Powers of the Convention to Form a Mixed Government Examined an…",
+      "label": "第 40 篇",
+      "number": "40",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "41",
+      "title": "Federalist No. 41",
+      "description": "联邦党人文集 第 41 篇：General View of the Powers Conferred by The Constitution For the Indep…",
+      "label": "第 41 篇",
+      "number": "41",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "42",
+      "title": "Federalist No. 42",
+      "description": "联邦党人文集 第 42 篇：The Powers Conferred by the Constitution Further Considered From the N…",
+      "label": "第 42 篇",
+      "number": "42",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "43",
+      "title": "Federalist No. 43",
+      "description": "联邦党人文集 第 43 篇：The Same Subject Continued (The Powers Conferred by the Constitution F…",
+      "label": "第 43 篇",
+      "number": "43",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "44",
+      "title": "Federalist No. 44",
+      "description": "联邦党人文集 第 44 篇：Restrictions on the Authority of the Several States From the New York …",
+      "label": "第 44 篇",
+      "number": "44",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "45",
+      "title": "Federalist No. 45",
+      "description": "联邦党人文集 第 45 篇：The Alleged Danger From the Powers of the Union to the State Governmen…",
+      "label": "第 45 篇",
+      "number": "45",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "46",
+      "title": "Federalist No. 46",
+      "description": "联邦党人文集 第 46 篇：The Influence of the State and Federal Governments Compared From the N…",
+      "label": "第 46 篇",
+      "number": "46",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "47",
+      "title": "Federalist No. 47",
+      "description": "联邦党人文集 第 47 篇：The Particular Structure of the New Government and the Distribution of…",
+      "label": "第 47 篇",
+      "number": "47",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "48",
+      "title": "Federalist No. 48",
+      "description": "联邦党人文集 第 48 篇：These Departments Should Not Be So Far Separated as to Have No Constit…",
+      "label": "第 48 篇",
+      "number": "48",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "49",
+      "title": "Federalist No. 49",
+      "description": "联邦党人文集 第 49 篇：Method of Guarding Against the Encroachments of Any One Department of …",
+      "label": "第 49 篇",
+      "number": "49",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "50",
+      "title": "Federalist No. 50",
+      "description": "联邦党人文集 第 50 篇：Periodical Appeals to the People Considered From the New York Packet. …",
+      "label": "第 50 篇",
+      "number": "50",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "51",
+      "title": "Federalist No. 51",
+      "description": "联邦党人文集 第 51 篇：The Structure of the Government Must Furnish the Proper Checks and Bal…",
+      "label": "第 51 篇",
+      "number": "51",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "52",
+      "title": "Federalist No. 52",
+      "description": "联邦党人文集 第 52 篇：The House of Representatives From the New York Packet. Friday, Februar…",
+      "label": "第 52 篇",
+      "number": "52",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "53",
+      "title": "Federalist No. 53",
+      "description": "联邦党人文集 第 53 篇：The Same Subject Continued (The House of Representatives) For the Inde…",
+      "label": "第 53 篇",
+      "number": "53",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "54",
+      "title": "Federalist No. 54",
+      "description": "联邦党人文集 第 54 篇：The Apportionment of Members Among the States From the New York Packet…",
+      "label": "第 54 篇",
+      "number": "54",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "55",
+      "title": "Federalist No. 55",
+      "description": "联邦党人文集 第 55 篇：The Total Number of the House of Representatives For the Independent J…",
+      "label": "第 55 篇",
+      "number": "55",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "56",
+      "title": "Federalist No. 56",
+      "description": "联邦党人文集 第 56 篇：The Same Subject Continued (The Total Number of the House of Represent…",
+      "label": "第 56 篇",
+      "number": "56",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "57",
+      "title": "Federalist No. 57",
+      "description": "联邦党人文集 第 57 篇：The Alleged Tendency of the New Plan to Elevate the Few at the Expense…",
+      "label": "第 57 篇",
+      "number": "57",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "58",
+      "title": "Federalist No. 58",
+      "description": "联邦党人文集 第 58 篇：Objection That The Number of Members Will Not Be Augmented as the Prog…",
+      "label": "第 58 篇",
+      "number": "58",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "59",
+      "title": "Federalist No. 59",
+      "description": "联邦党人文集 第 59 篇：Concerning the Power of Congress to Regulate the Election of Members F…",
+      "label": "第 59 篇",
+      "number": "59",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "60",
+      "title": "Federalist No. 60",
+      "description": "联邦党人文集 第 60 篇：The Same Subject Continued (Concerning the Power of Congress to Regula…",
+      "label": "第 60 篇",
+      "number": "60",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "61",
+      "title": "Federalist No. 61",
+      "description": "联邦党人文集 第 61 篇：The Same Subject Continued (Concerning the Power of Congress to Regula…",
+      "label": "第 61 篇",
+      "number": "61",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "62",
+      "title": "Federalist No. 62",
+      "description": "联邦党人文集 第 62 篇：The Senate For the Independent Journal. Wednesday, February 27, 1788 M…",
+      "label": "第 62 篇",
+      "number": "62",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "63",
+      "title": "Federalist No. 63",
+      "description": "联邦党人文集 第 63 篇：The Senate Continued For the Independent Journal. Saturday, March 1, 1…",
+      "label": "第 63 篇",
+      "number": "63",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "64",
+      "title": "Federalist No. 64",
+      "description": "联邦党人文集 第 64 篇：The Powers of the Senate From The Independent Journal. Wednesday, Marc…",
+      "label": "第 64 篇",
+      "number": "64",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "65",
+      "title": "Federalist No. 65",
+      "description": "联邦党人文集 第 65 篇：The Powers of the Senate Continued From the New York Packet. Friday, M…",
+      "label": "第 65 篇",
+      "number": "65",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "66",
+      "title": "Federalist No. 66",
+      "description": "联邦党人文集 第 66 篇：Objections to the Power of the Senate To Set as a Court for Impeachmen…",
+      "label": "第 66 篇",
+      "number": "66",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "67",
+      "title": "Federalist No. 67",
+      "description": "联邦党人文集 第 67 篇：The Executive Department From the New York Packet. Tuesday, March 11, …",
+      "label": "第 67 篇",
+      "number": "67",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "68",
+      "title": "Federalist No. 68",
+      "description": "联邦党人文集 第 68 篇：The Mode of Electing the President From The Independent Journal. Wedne…",
+      "label": "第 68 篇",
+      "number": "68",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "69",
+      "title": "Federalist No. 69",
+      "description": "联邦党人文集 第 69 篇：The Real Character of the Executive From the New York Packet. Friday, …",
+      "label": "第 69 篇",
+      "number": "69",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "70",
+      "title": "Federalist No. 70",
+      "description": "联邦党人文集 第 70 篇：The Executive Department Further Considered From The Independent Journ…",
+      "label": "第 70 篇",
+      "number": "70",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "71",
+      "title": "Federalist No. 71",
+      "description": "联邦党人文集 第 71 篇：The Duration in Office of the Executive From the New York Packet. Tues…",
+      "label": "第 71 篇",
+      "number": "71",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "72",
+      "title": "Federalist No. 72",
+      "description": "联邦党人文集 第 72 篇：The Same Subject Continued, and Re-Eligibility of the Executive Consid…",
+      "label": "第 72 篇",
+      "number": "72",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "73",
+      "title": "Federalist No. 73",
+      "description": "联邦党人文集 第 73 篇：The Provision For The Support of the Executive, and the Veto Power Fro…",
+      "label": "第 73 篇",
+      "number": "73",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "74",
+      "title": "Federalist No. 74",
+      "description": "联邦党人文集 第 74 篇：The Command of the Military and Naval Forces, and the Pardoning Power …",
+      "label": "第 74 篇",
+      "number": "74",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "75",
+      "title": "Federalist No. 75",
+      "description": "联邦党人文集 第 75 篇：The Treaty-Making Power of the Executive For the Independent Journal. …",
+      "label": "第 75 篇",
+      "number": "75",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "76",
+      "title": "Federalist No. 76",
+      "description": "联邦党人文集 第 76 篇：The Appointing Power of the Executive From the New York Packet. Tuesda…",
+      "label": "第 76 篇",
+      "number": "76",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "77",
+      "title": "Federalist No. 77",
+      "description": "联邦党人文集 第 77 篇：The Appointing Power Continued and Other Powers of the Executive Consi…",
+      "label": "第 77 篇",
+      "number": "77",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "78",
+      "title": "Federalist No. 78",
+      "description": "联邦党人文集 第 78 篇：The Judiciary Department From McLEAN'S Edition, New York. Wednesday, M…",
+      "label": "第 78 篇",
+      "number": "78",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "79",
+      "title": "Federalist No. 79",
+      "description": "联邦党人文集 第 79 篇：The Judiciary Continued From MCLEAN's Edition, New York. Wednesday, Ma…",
+      "label": "第 79 篇",
+      "number": "79",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "80",
+      "title": "Federalist No. 80",
+      "description": "联邦党人文集 第 80 篇：The Powers of the Judiciary From McLEAN's Edition, New York. Wednesday…",
+      "label": "第 80 篇",
+      "number": "80",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "81",
+      "title": "Federalist No. 81",
+      "description": "联邦党人文集 第 81 篇：The Judiciary Continued, and the Distribution of the Judicial Authorit…",
+      "label": "第 81 篇",
+      "number": "81",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "82",
+      "title": "Federalist No. 82",
+      "description": "联邦党人文集 第 82 篇：The Judiciary Continued. From McLEAN's Edition, New York. Wednesday, M…",
+      "label": "第 82 篇",
+      "number": "82",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "83",
+      "title": "Federalist No. 83",
+      "description": "联邦党人文集 第 83 篇：The Judiciary Continued in Relation to Trial by Jury From MCLEAN's Edi…",
+      "label": "第 83 篇",
+      "number": "83",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "84",
+      "title": "Federalist No. 84",
+      "description": "联邦党人文集 第 84 篇：Certain General and Miscellaneous Objections to the Constitution Consi…",
+      "label": "第 84 篇",
+      "number": "84",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "85",
+      "title": "Federalist No. 85",
+      "description": "联邦党人文集 第 85 篇：Concluding Remarks From MCLEAN's Edition, New York. Wednesday, May 28,…",
+      "label": "第 85 篇",
+      "number": "85",
+      "updatedAt": "2026-12-16"
+    }
+  ],
+  "cover": "/assets/images/books/lianbangdangren.svg"
+}

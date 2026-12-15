@@ -1,0 +1,313 @@
+{
+  "id": "jiuzhidu",
+  "title": "旧制度与大革命",
+  "author": "亚历克西·德·托克维尔",
+  "description": "《旧制度与大革命》是法国思想家托克维尔对法国大革命起因与旧制度弊端的经典分析。本电子版采用 Henry Reeve 英文公版译本。",
+  "tags": [
+    "历史",
+    "法国",
+    "政治"
+  ],
+  "order": 8,
+  "updatedAt": "2026-12-16",
+  "chapters": [
+    {
+      "slug": "01",
+      "title": "Opposing Judgments Passed On The French Revolution At Its Origin.",
+      "description": "旧制度与大革命 第 1 章：Nothing is better fitted to give a lesson in modesty to philosophers a…",
+      "label": "第 1 章",
+      "number": "1",
+      "part": "第一卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "02",
+      "title": "The Fundamental And Final Object Of The Revolution Was Not, As Has Been Supposed, The Destruction Of Religious Authority And The Weakening Of Political Power.",
+      "description": "旧制度与大革命 第 2 章：One of the first acts of the French Revolution was to attack the Churc…",
+      "label": "第 2 章",
+      "number": "2",
+      "part": "第一卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "03",
+      "title": "Showing That The French Revolution Was A Political Revolution Which Followed The Course Of Religious Revolutions, And For What Reasons.",
+      "description": "旧制度与大革命 第 3 章：All mere civil and political revolutions have had some country for the…",
+      "label": "第 3 章",
+      "number": "3",
+      "part": "第一卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "04",
+      "title": "Showing That Nearly The Whole Of Europe Had Had Precisely The Same Institutions, And That These Institutions Were Everywhere Falling To Pieces.",
+      "description": "旧制度与大革命 第 4 章：The tribes which overthrew the Roman Empire, and which in the end form…",
+      "label": "第 4 章",
+      "number": "4",
+      "part": "第一卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "05",
+      "title": "What Was The Peculiar Scope Of The French Revolution.",
+      "description": "旧制度与大革命 第 5 章：The preceding pages have had no other purpose than to throw some light…",
+      "label": "第 5 章",
+      "number": "5",
+      "part": "第一卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "06",
+      "title": "Why Feudal Rights Had Become More Odious To The People In France Than In Any Other Country.",
+      "description": "旧制度与大革命 第 1 章：It must at first sight excite surprise that the Revolution, whose pecu…",
+      "label": "第 1 章",
+      "number": "6",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "07",
+      "title": "Showing That Administrative Centralisation Is An Institution Anterior In France To The Revolution Of 1789, And Not The Product Of The Revolution Or Of The Empire, As Is Commonly Said.",
+      "description": "旧制度与大革命 第 2 章：At a period when political assemblies still existed in France, I once …",
+      "label": "第 2 章",
+      "number": "7",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "08",
+      "title": "Showing That What Is Now Called Administrative Tutelage Was An Institution In France Anterior To The Revolution.",
+      "description": "旧制度与大革命 第 3 章：In France municipal freedom outlived the feudal system. Long after the…",
+      "label": "第 3 章",
+      "number": "8",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "09",
+      "title": "Administrative Jurisdiction And The Immunity Of Public Officers Are Institutions Of France Anterior To The Revolution.[26]",
+      "description": "旧制度与大革命 第 4 章：In no country in Europe were the ordinary courts of justice less depen…",
+      "label": "第 4 章",
+      "number": "9",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "10",
+      "title": "Showing How Centralisation Had Been Able To Introduce Itself Among The Ancient Institutions Of France, And To Supplant Without Destroying Them.",
+      "description": "旧制度与大革命 第 5 章：Let us now briefly recapitulate what has been said in the three preced…",
+      "label": "第 5 章",
+      "number": "10",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "11",
+      "title": "The Administrative Habits Of France Before The Revolution.",
+      "description": "旧制度与大革命 第 6 章：It is impossible to read the letters addressed by an Intendant of one …",
+      "label": "第 6 章",
+      "number": "11",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "12",
+      "title": "Of All European Nations France Was Already That In Which The Metropolis Had Acquired The Greatest Preponderance Over The Provinces, And Had Most Completely Absorbed The Whole Empire.",
+      "description": "旧制度与大革命 第 7 章：The political preponderance of capital cities over the rest of the emp…",
+      "label": "第 7 章",
+      "number": "12",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "13",
+      "title": "France Was The Country In Which Men Had Become The Most Alike.",
+      "description": "旧制度与大革命 第 8 章：If we carefully examine the state of society in France before the Revo…",
+      "label": "第 8 章",
+      "number": "13",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "14",
+      "title": "Showing How Men Thus Similar Were More Divided Than Ever Into Small Groups, Estranged From And Indifferent To Each Other.",
+      "description": "旧制度与大革命 第 9 章：Let us now look at the other side of the picture, and we shall see tha…",
+      "label": "第 9 章",
+      "number": "14",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "15",
+      "title": "The Destruction Of Political Liberty And The Estrangement Of Classes Were The Causes Of Almost All The Disorders Which Led To The Dissolution Of The Old Society Of France.",
+      "description": "旧制度与大革命 第 10 章：Of all the disorders which attacked the constitution of society in Fra…",
+      "label": "第 10 章",
+      "number": "15",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "16",
+      "title": "Of The Species Of Liberty Which Existed Under The Old Monarchy, And Of The Influence Of That Liberty On The Revolution.",
+      "description": "旧制度与大革命 第 11 章：If the reader were here to interrupt the perusal of this book, he woul…",
+      "label": "第 11 章",
+      "number": "16",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "17",
+      "title": "Showing That The Condition Of The French Peasantry, Notwithstanding The Progress Of Civilisation, Was Sometimes Worse In The Eighteenth Century Than It Had Been In The Thirteenth.",
+      "description": "旧制度与大革命 第 12 章：In the eighteenth century the French peasantry could no longer be prey…",
+      "label": "第 12 章",
+      "number": "17",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "18",
+      "title": "Showing That Towards The Middle Of The Eighteenth Century Men Of Letters Became The Leading Political Men Of France, And Of The Effects Of This Occurrence.",
+      "description": "旧制度与大革命 第 13 章：France had long been the most literary of all the nations of Europe; a…",
+      "label": "第 13 章",
+      "number": "18",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "19",
+      "title": "Showing How Irreligion Had Become A General And Dominant Passion Amongst The French Of The Eighteenth Century, And What Influence This Fact Had On The Character Of The Revolution.",
+      "description": "旧制度与大革命 第 14 章：From the time of the great Revolution of the sixteenth century, when t…",
+      "label": "第 14 章",
+      "number": "19",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "20",
+      "title": "That The French Aimed At Reform Before Liberty.",
+      "description": "旧制度与大革命 第 15 章：It is worthy of observation that amongst all the ideas and all the fee…",
+      "label": "第 15 章",
+      "number": "20",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "21",
+      "title": "Showing That The Reign Of Louis Xvi. Was The Most Prosperous Epoch Of The Old French Monarchy, And How This Very Prosperity Accelerated The Revolution.",
+      "description": "旧制度与大革命 第 16 章：It cannot be doubted that the exhaustion of the kingdom under Louis XI…",
+      "label": "第 16 章",
+      "number": "21",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "22",
+      "title": "Showing That The French People Were Excited To Revolt By The Means Taken To Relieve Them.",
+      "description": "旧制度与大革命 第 17 章：As the common people of France had not appeared for one single moment …",
+      "label": "第 17 章",
+      "number": "22",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "23",
+      "title": "Concerning Some Practices By Which The Government Completed The Revolutionary Education Of The People Of France.",
+      "description": "旧制度与大革命 第 18 章：The Government itself had long been at work to instil into and rivet u…",
+      "label": "第 18 章",
+      "number": "23",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "24",
+      "title": "Showing That A Great Administrative Revolution Had Preceded The Political Revolution, And What Were The Consequences It Produced.",
+      "description": "旧制度与大革命 第 19 章：Nothing had yet been changed in the form of the French Government, but…",
+      "label": "第 19 章",
+      "number": "24",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "25",
+      "title": "Showing That The Revolution Proceeded Naturally From The Existing State Of France.",
+      "description": "旧制度与大革命 第 20 章：I propose ere I conclude to gather up some of the characteristics whic…",
+      "label": "第 20 章",
+      "number": "25",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "26",
+      "title": "On The Pays D’éTats, And Especially On The Constitutions Of Languedoc.",
+      "description": "旧制度与大革命 附章：It is not my intention minutely to investigate in this place how publi…",
+      "label": "附章",
+      "number": "26",
+      "part": "第二卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "27",
+      "title": "Of The Violent And Undefined Agitation Of The Human Mind At The Moment When The French Revolution Broke Out.",
+      "description": "旧制度与大革命 第 1 章：What I have previously said of France is applicable to the whole Conti…",
+      "label": "第 1 章",
+      "number": "27",
+      "part": "第三卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "28",
+      "title": "How This Vague Perturbation Of The Human Mind Suddenly Became In France A Positive Passion, And What Form This Passion At First Assumed.",
+      "description": "旧制度与大革命 第 2 章：In the year 1787 this vague perturbation of the human mind, which I ha…",
+      "label": "第 2 章",
+      "number": "28",
+      "part": "第三卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "29",
+      "title": "How The Parliaments Of France, Following Precedent, Overthrew The Monarchy.",
+      "description": "旧制度与大革命 第 3 章：The feudal Government, whose ruins still sheltered the nation, had bee…",
+      "label": "第 3 章",
+      "number": "29",
+      "part": "第三卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "30",
+      "title": "The Parliaments Discover That They Have Lost All Authority, Just When They Thought Themselves Masters Of The Kingdom.",
+      "description": "旧制度与大革命 第 4 章：When the Royal authority had been conquered, the Parliaments at first …",
+      "label": "第 4 章",
+      "number": "30",
+      "part": "第三卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "31",
+      "title": "Absolute Power Being Subdued, The True Spirit Of The Revolution Forthwith Became Manifest.",
+      "description": "旧制度与大革命 第 5 章：The bond of a common passion had for an instant linked all classes tog…",
+      "label": "第 5 章",
+      "number": "31",
+      "part": "第三卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "32",
+      "title": "The Preparation Of The Instructions To The Members Of The States-General Drove The Conception Of A Radical Revolution Home To The Mind Of The People.",
+      "description": "旧制度与大革命 第 6 章：Almost all the institutions of the Middle Ages had a stamp of boldness…",
+      "label": "第 6 章",
+      "number": "32",
+      "part": "第三卷",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "33",
+      "title": "How, On The Eve Of The Convocation Of The National Assembly, The Mind Of The Nation Was More Enlarged, And Its Spirit Raised.",
+      "description": "旧制度与大革命 第 7 章：Two questions had thus far divided all classes--that of the reduplicat…",
+      "label": "第 7 章",
+      "number": "33",
+      "part": "第三卷",
+      "updatedAt": "2026-12-16"
+    }
+  ],
+  "cover": "/assets/images/books/jiuzhidu.svg"
+}

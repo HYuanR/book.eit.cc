@@ -1,0 +1,224 @@
+{
+  "id": "junzhulun",
+  "title": "君主论",
+  "author": "尼可罗·马基雅维利",
+  "description": "《君主论》是意大利政治思想家马基雅维利的重要著作，讨论君主如何获取与维持权力。本电子版采用 W. K. Marriott 英文公版译本。",
+  "tags": [
+    "政治",
+    "西方哲学",
+    "近代"
+  ],
+  "order": 7,
+  "updatedAt": "2026-12-16",
+  "chapters": [
+    {
+      "slug": "01",
+      "title": "How Many Kinds Of Principalities There Are, And By What Means They Are Acquired",
+      "description": "君主论 第 1 章：All states, all powers, that have held and hold rule over men have bee…",
+      "label": "第 1 章",
+      "number": "1",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "02",
+      "title": "Concerning Hereditary Principalities",
+      "description": "君主论 第 2 章：I will leave out all discussion on republics, inasmuch as in another p…",
+      "label": "第 2 章",
+      "number": "2",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "03",
+      "title": "Concerning Mixed Principalities",
+      "description": "君主论 第 3 章：But the difficulties occur in a new principality. And firstly, if it b…",
+      "label": "第 3 章",
+      "number": "3",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "04",
+      "title": "Why The Kingdom Of Darius, Conquered By Alexander, Did Not Rebel Against The Successors Of Alexander At His Death",
+      "description": "君主论 第 4 章：Considering the difficulties which men have had to hold to a newly acq…",
+      "label": "第 4 章",
+      "number": "4",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "05",
+      "title": "Concerning The Way To Govern Cities Or Principalities Which Lived Under Their Own Laws Before They Were Annexed",
+      "description": "君主论 第 5 章：Whenever those states which have been acquired as stated have been acc…",
+      "label": "第 5 章",
+      "number": "5",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "06",
+      "title": "Concerning New Principalities Which Are Acquired By One’S Own Arms And Ability",
+      "description": "君主论 第 6 章：Let no one be surprised if, in speaking of entirely new principalities…",
+      "label": "第 6 章",
+      "number": "6",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "07",
+      "title": "Concerning New Principalities Which Are Acquired Either By The Arms Of Others Or By Good Fortune",
+      "description": "君主论 第 7 章：Those who solely by good fortune become princes from being private cit…",
+      "label": "第 7 章",
+      "number": "7",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "08",
+      "title": "Concerning Those Who Have Obtained A Principality By Wickedness",
+      "description": "君主论 第 8 章：Although a prince may rise from a private station in two ways, neither…",
+      "label": "第 8 章",
+      "number": "8",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "09",
+      "title": "Concerning A Civil Principality",
+      "description": "君主论 第 9 章：But coming to the other point—where a leading citizen becomes the prin…",
+      "label": "第 9 章",
+      "number": "9",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "10",
+      "title": "Concerning The Way In Which The Strength Of All Principalities Ought To Be Measured",
+      "description": "君主论 第 10 章：It is necessary to consider another point in examining the character o…",
+      "label": "第 10 章",
+      "number": "10",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "11",
+      "title": "Concerning Ecclesiastical Principalities",
+      "description": "君主论 第 11 章：It only remains now to speak of ecclesiastical principalities, touchin…",
+      "label": "第 11 章",
+      "number": "11",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "12",
+      "title": "How Many Kinds Of Soldiery There Are, And Concerning Mercenaries",
+      "description": "君主论 第 12 章：Having discoursed particularly on the characteristics of such principa…",
+      "label": "第 12 章",
+      "number": "12",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "13",
+      "title": "Concerning Auxiliaries, Mixed Soldiery, And One’S Own",
+      "description": "君主论 第 13 章：Auxiliaries, which are the other useless arm, are employed when a prin…",
+      "label": "第 13 章",
+      "number": "13",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "14",
+      "title": "That Which Concerns A Prince On The Subject Of The Art Of War",
+      "description": "君主论 第 14 章：A prince ought to have no other aim or thought, nor select anything el…",
+      "label": "第 14 章",
+      "number": "14",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "15",
+      "title": "Concerning Things For Which Men, And Especially Princes, Are Praised Or Blamed",
+      "description": "君主论 第 15 章：It remains now to see what ought to be the rules of conduct for a prin…",
+      "label": "第 15 章",
+      "number": "15",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "16",
+      "title": "Concerning Liberality And Meanness",
+      "description": "君主论 第 16 章：Commencing then with the first of the above-named characteristics, I s…",
+      "label": "第 16 章",
+      "number": "16",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "17",
+      "title": "Concerning Cruelty And Clemency, And Whether It Is Better To Be Loved Than Feared",
+      "description": "君主论 第 17 章：Coming now to the other qualities mentioned above, I say that every pr…",
+      "label": "第 17 章",
+      "number": "17",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "18",
+      "title": "Concerning The Way In Which Princes Should Keep Faith",
+      "description": "君主论 第 18 章：[1] “The present chapter has given greater offence than any other port…",
+      "label": "第 18 章",
+      "number": "18",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "19",
+      "title": "That One Should Avoid Being Despised And Hated",
+      "description": "君主论 第 19 章：Now, concerning the characteristics of which mention is made above, I …",
+      "label": "第 19 章",
+      "number": "19",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "20",
+      "title": "Are Fortresses, And Many Other Things To Which Princes Often Resort, Advantageous Or Hurtful?",
+      "description": "君主论 第 20 章：1. Some princes, so as to hold securely the state, have disarmed their…",
+      "label": "第 20 章",
+      "number": "20",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "21",
+      "title": "How A Prince Should Conduct Himself So As To Gain Renown",
+      "description": "君主论 第 21 章：Nothing makes a prince so much esteemed as great enterprises and setti…",
+      "label": "第 21 章",
+      "number": "21",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "22",
+      "title": "Concerning The Secretaries Of Princes",
+      "description": "君主论 第 22 章：The choice of servants is of no little importance to a prince, and the…",
+      "label": "第 22 章",
+      "number": "22",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "23",
+      "title": "How Flatterers Should Be Avoided",
+      "description": "君主论 第 23 章：I do not wish to leave out an important branch of this subject, for it…",
+      "label": "第 23 章",
+      "number": "23",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "24",
+      "title": "Why The Princes Of Italy Have Lost Their States",
+      "description": "君主论 第 24 章：The previous suggestions, carefully observed, will enable a new prince…",
+      "label": "第 24 章",
+      "number": "24",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "25",
+      "title": "What Fortune Can Effect In Human Affairs And How To Withstand Her",
+      "description": "君主论 第 25 章：It is not unknown to me how many men have had, and still have, the opi…",
+      "label": "第 25 章",
+      "number": "25",
+      "updatedAt": "2026-12-16"
+    },
+    {
+      "slug": "26",
+      "title": "An Exhortation To Liberate Italy From The Barbarians",
+      "description": "君主论 第 26 章：Having carefully considered the subject of the above discourses, and w…",
+      "label": "第 26 章",
+      "number": "26",
+      "updatedAt": "2026-12-16"
+    }
+  ],
+  "cover": "/assets/images/books/junzhulun.svg"
+}
