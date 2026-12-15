@@ -31,7 +31,12 @@ export default defineNuxtConfig({
     prerender: {
       routes: [
         '/',
+        '/about/',
+        '/sitemap/',
+        '/feedback/',
+        '/infringement/',
         '/api/books.json',
+        '/api/sitemap.json',
         ...libraryRoutes,
         '/robots.txt',
         '/sitemap.xml',

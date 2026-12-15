@@ -39,6 +39,17 @@ export interface ResourceConfig {
     label: string
     to: string
   }>
+  footerNavigation: Array<{
+    title: string
+    links: Array<{
+      label: string
+      to: string
+    }>
+  }>
+  contact: {
+    github: string
+    issues: string
+  }
   pages: {
     library: {
       title: string

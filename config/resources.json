@@ -14,7 +14,7 @@
     "dark": "#0d1117"
   },
   "assets": {
-    "version": "2026-12-16-7",
+    "version": "2026-12-16-8",
     "favicon": "/assets/images/favicon.svg",
     "stylesheets": [
       "/assets/css/style.css"
@@ -27,6 +27,38 @@
       "to": "/"
     }
   ],
+  "footerNavigation": [
+    {
+      "title": "站点",
+      "links": [
+        {
+          "label": "关于站点",
+          "to": "/about/"
+        },
+        {
+          "label": "网站地图",
+          "to": "/sitemap/"
+        }
+      ]
+    },
+    {
+      "title": "支持",
+      "links": [
+        {
+          "label": "反馈建议",
+          "to": "/feedback/"
+        },
+        {
+          "label": "侵权投诉",
+          "to": "/infringement/"
+        }
+      ]
+    }
+  ],
+  "contact": {
+    "github": "https://github.com/HYuanR/book.eit.cc",
+    "issues": "https://github.com/HYuanR/book.eit.cc/issues"
+  },
   "pages": {
     "library": {
       "title": "书库",

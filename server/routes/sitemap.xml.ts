@@ -6,6 +6,7 @@ export default defineEventHandler((event) => {
 
   const baseUrl = resources.site.url.replace(/\/$/, '')
   const defaultLastmod = resources.site.updatedAt
+  const staticPages = ['/about/', '/sitemap/', '/feedback/', '/infringement/']
 
   const entries = [
     { loc: `${baseUrl}/`, lastmod: defaultLastmod },
@@ -19,6 +20,10 @@ export default defineEventHandler((event) => {
         })),
       ]
     }),
+    ...staticPages.map((path) => ({
+      loc: `${baseUrl}${path}`,
+      lastmod: defaultLastmod,
+    })),
   ]
 
   const urls = entries
