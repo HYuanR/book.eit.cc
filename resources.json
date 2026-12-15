@@ -1,0 +1,50 @@
+{
+  "site": {
+    "name": "书站",
+    "url": "https://book.eit.cc",
+    "lang": "zh-CN",
+    "locale": "zh_CN",
+    "description": "书站首页，在线阅读本书各章节。",
+    "copyright": "© 2026 book.eit.cc",
+    "updatedAt": "2026-12-16"
+  },
+  "theme": {
+    "light": "#ffffff",
+    "dark": "#0d1117"
+  },
+  "assets": {
+    "version": "2026-12-16",
+    "favicon": "/favicon.svg",
+    "stylesheets": [
+      "/assets/css/style.css"
+    ],
+    "scripts": [
+      {
+        "src": "/assets/js/main.js",
+        "defer": true
+      }
+    ]
+  },
+  "navigation": [
+    {
+      "label": "首页",
+      "to": "/"
+    },
+    {
+      "label": "章节目录",
+      "to": "/chapter/"
+    }
+  ],
+  "pages": {
+    "home": {
+      "intro": "欢迎来到书站。本书章节将从章节目录进入阅读。",
+      "cta": "查看章节目录"
+    },
+    "chapters": {
+      "title": "章节目录",
+      "description": "本书章节目录，按顺序阅读全部章节。",
+      "empty": "暂无章节。"
+    }
+  },
+  "chapters": []
+}

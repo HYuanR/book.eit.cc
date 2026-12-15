@@ -1,0 +1,23 @@
+# Nuxt
+.nuxt
+.output
+.data
+dist
+.node_env
+
+# dependencies
+node_modules
+
+# logs
+*.log
+npm-debug.log*
+
+# local env
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea
+.vscode
