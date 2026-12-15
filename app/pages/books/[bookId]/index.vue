@@ -67,15 +67,37 @@ const chapterGroups = computed<ChapterGroup[]>(() => {
 })
 
 // 仅保存在当前页面内存中，不写入 localStorage / sessionStorage，刷新后自动恢复默认数量
-const CHAPTER_BATCH_SIZE = 16
+const MOBILE_PREVIEW_COUNT = 8
+const DESKTOP_PREVIEW_COUNT = 16
+const LOAD_MORE_STEP = 16
 const visibleCounts = reactive<Record<string, number>>({})
+const isNarrowScreen = ref(false)
+
+let narrowMediaQuery: MediaQueryList | null = null
+function handleNarrowChange(event: MediaQueryListEvent) {
+  isNarrowScreen.value = event.matches
+}
+
+onMounted(() => {
+  narrowMediaQuery = window.matchMedia('(max-width: 40rem)')
+  isNarrowScreen.value = narrowMediaQuery.matches
+  narrowMediaQuery.addEventListener('change', handleNarrowChange)
+})
+
+onBeforeUnmount(() => {
+  narrowMediaQuery?.removeEventListener('change', handleNarrowChange)
+})
+
+const previewCount = computed(() =>
+  isNarrowScreen.value ? MOBILE_PREVIEW_COUNT : DESKTOP_PREVIEW_COUNT,
+)
 
 function groupKey(group: ChapterGroup) {
   return group.part || '__default__'
 }
 
 function getVisibleCount(group: ChapterGroup) {
-  return visibleCounts[groupKey(group)] ?? CHAPTER_BATCH_SIZE
+  return visibleCounts[groupKey(group)] ?? previewCount.value
 }
 
 function visibleChapters(group: ChapterGroup) {
@@ -92,7 +114,7 @@ function remainingChapters(group: ChapterGroup) {
 
 function loadMoreChapters(group: ChapterGroup) {
   const key = groupKey(group)
-  visibleCounts[key] = getVisibleCount(group) + CHAPTER_BATCH_SIZE
+  visibleCounts[key] = getVisibleCount(group) + LOAD_MORE_STEP
 }
 </script>
 
