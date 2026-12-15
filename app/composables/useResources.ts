@@ -4,6 +4,8 @@ export interface ChapterItem {
   slug: string
   title: string
   description?: string
+  label?: string
+  number?: string
   href: string
   updatedAt?: string
 }
@@ -15,6 +17,7 @@ export interface ResourceConfig {
     lang: string
     locale: string
     description: string
+    author: string
     copyright: string
     updatedAt: string
   }
@@ -63,8 +66,9 @@ const THEME_INIT_SCRIPT =
   '(function(){try{var k="book-theme";var s=localStorage.getItem(k);' +
   'var t=(s==="light"||s==="dark")?s:(window.matchMedia&&' +
   'window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");' +
-  'document.documentElement.dataset.theme=t;}catch(e){' +
-  'document.documentElement.dataset.theme="light";}})();'
+  'var e=document.documentElement;e.dataset.theme=t;' +
+  'e.classList.toggle("dark",t==="dark");e.classList.toggle("light",t==="light");' +
+  '}catch(e){document.documentElement.dataset.theme="light";}})();'
 
 export function useGlobalHead() {
   const config = useResources()

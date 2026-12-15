@@ -5,6 +5,7 @@
     "lang": "zh-CN",
     "locale": "zh_CN",
     "description": "书站首页，在线阅读本书各章节。",
+    "author": "HYuanR",
     "copyright": "© 2026 book.eit.cc",
     "updatedAt": "2026-12-16"
   },
@@ -13,7 +14,7 @@
     "dark": "#0d1117"
   },
   "assets": {
-    "version": "2026-12-16-3",
+    "version": "2026-12-16-4",
     "favicon": "/assets/images/favicon.svg",
     "stylesheets": [
       "/assets/css/style.css"
@@ -41,5 +42,15 @@
       "empty": "暂无章节。"
     }
   },
-  "chapters": []
+  "chapters": [
+    {
+      "slug": "01",
+      "title": "第 1 章 开始阅读",
+      "description": "欢迎阅读本书。这一章介绍书站阅读器的基本用法。",
+      "label": "第 1 章",
+      "number": "1",
+      "href": "/chapter/01/",
+      "updatedAt": "2026-12-16"
+    }
+  ]
 }

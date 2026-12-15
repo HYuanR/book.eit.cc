@@ -39,7 +39,8 @@
 }
 
 /* 用户手动切换的主题 */
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root.dark {
   color-scheme: dark;
   --bg: #0d1117;
   --surface: #161b22;
@@ -204,11 +205,13 @@ main,
   display: none;
 }
 
-:root[data-theme="dark"] .theme-icon-sun {
+:root[data-theme="dark"] .theme-icon-sun,
+:root.dark .theme-icon-sun {
   display: none;
 }
 
-:root[data-theme="dark"] .theme-icon-moon {
+:root[data-theme="dark"] .theme-icon-moon,
+:root.dark .theme-icon-moon {
   display: block;
 }
 
@@ -450,6 +453,58 @@ p {
 
 .prose th {
   background: var(--surface);
+}
+
+/* ===== 阅读器页面 ===== */
+.reader-page {
+  flex: 1 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.zreader-host {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.zreader-island {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.reader-fallback {
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+  padding-bottom: 3rem;
+}
+
+.reader-fallback-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 56px;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.reader-fallback-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.reader-fallback-content {
+  padding-top: clamp(1.5rem, 4vw, 2.5rem);
 }
 
 /* ===== 页脚 ===== */

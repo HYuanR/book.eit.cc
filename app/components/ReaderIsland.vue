@@ -1,0 +1,116 @@
+<script setup lang="ts">
+import type { BookMeta, TocEntry } from 'zreader/react'
+import type { Root } from 'react-dom/client'
+
+const props = defineProps<{
+  books: BookMeta[]
+  bookId: string
+  chapterId: string
+  html: string
+  toc: TocEntry[]
+  contentHash: string
+  initialTheme: 'light' | 'dark'
+}>()
+
+const emit = defineEmits<{
+  ready: []
+  themeChange: [theme: 'light' | 'dark']
+}>()
+
+const hostEl = ref<HTMLElement | null>(null)
+let reactRoot: Root | null = null
+let themeObserver: MutationObserver | null = null
+
+function syncThemeFromClass() {
+  const root = document.documentElement
+  const mode = root.classList.contains('dark')
+    ? 'dark'
+    : root.classList.contains('light')
+      ? 'light'
+      : null
+
+  if (!mode) return
+
+  if (root.dataset.theme !== mode) {
+    root.dataset.theme = mode
+  }
+
+  try {
+    localStorage.setItem('book-theme', mode)
+  } catch {
+    // 忽略无痕模式或禁用本地存储时的异常
+  }
+
+  emit('themeChange', mode)
+}
+
+onMounted(async () => {
+  if (!hostEl.value) return
+
+  try {
+    await import('zreader/styles.css')
+    const React = (await import('react')).default
+    const { createRoot } = await import('react-dom/client')
+    const { ReaderProvider, Reader } = await import('zreader/react')
+
+    // 进入阅读器时让 zreader 主题与当前站点主题保持一致
+    try {
+      localStorage.setItem('book:v1:theme', props.initialTheme)
+    } catch {
+      // 忽略本地存储异常
+    }
+
+    document.documentElement.classList.toggle('dark', props.initialTheme === 'dark')
+    document.documentElement.classList.toggle('light', props.initialTheme === 'light')
+
+    const options = {
+      basePath: '/chapter',
+      storagePrefix: 'book',
+      themes: ['light', 'dark'],
+      defaultTheme: props.initialTheme,
+    }
+
+    reactRoot = createRoot(hostEl.value)
+    reactRoot.render(
+      React.createElement(
+        ReaderProvider,
+        {
+          books: props.books,
+          options,
+          hrefFor: readerHrefFor,
+          manageTheme: true,
+        },
+        React.createElement(Reader, {
+          book: props.bookId,
+          chapter: props.chapterId,
+          html: props.html,
+          toc: props.toc,
+          contentHash: props.contentHash,
+          backHref: '/chapter/',
+        }),
+      ),
+    )
+
+    themeObserver = new MutationObserver(syncThemeFromClass)
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    })
+    syncThemeFromClass()
+
+    requestAnimationFrame(() => emit('ready'))
+  } catch (error) {
+    console.error('[ReaderIsland] zreader 加载失败，保留静态阅读内容。', error)
+  }
+})
+
+onBeforeUnmount(() => {
+  themeObserver?.disconnect()
+  reactRoot?.unmount()
+  reactRoot = null
+})
+</script>
+
+<template>
+  <div ref="hostEl" class="zreader-island" />
+</template>

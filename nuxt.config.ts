@@ -1,3 +1,10 @@
+import resources from './config/resources.json'
+
+const chapterRoutes = resources.chapters.flatMap((chapter) => [
+  `/chapter/${chapter.slug}/`,
+  `/api/chapters/${chapter.slug}.json`,
+])
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-16',
   devtools: { enabled: false },
@@ -7,7 +14,14 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'github_pages',
     prerender: {
-      routes: ['/', '/chapter/', '/robots.txt', '/sitemap.xml', '/resources.json'],
+      routes: [
+        '/',
+        '/chapter/',
+        ...chapterRoutes,
+        '/robots.txt',
+        '/sitemap.xml',
+        '/resources.json',
+      ],
       crawlLinks: true,
       failOnError: true,
     },

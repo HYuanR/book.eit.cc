@@ -23,6 +23,8 @@ export function useTheme() {
     if (!import.meta.client) return
 
     document.documentElement.dataset.theme = mode
+    document.documentElement.classList.toggle('dark', mode === 'dark')
+    document.documentElement.classList.toggle('light', mode === 'light')
 
     if (persist) {
       try {
