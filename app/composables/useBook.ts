@@ -24,6 +24,12 @@ export interface BookManifest {
   highlights?: string[]
   order?: number
   updatedAt?: string
+  downloadUrl?: string
+  resourceSite?: {
+    id: string
+    name: string
+    baseUrl: string
+  }
   chapters: BookChapterItem[]
 }
 
@@ -40,6 +46,12 @@ export interface BookSummary {
   language: string
   updatedAt?: string
   chapterCount: number
+  downloadUrl?: string
+  resourceSite?: {
+    id: string
+    name: string
+    baseUrl: string
+  }
 }
 
 export function useBookCatalog(book: BookManifest) {

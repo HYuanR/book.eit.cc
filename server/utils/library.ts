@@ -25,6 +25,12 @@ export interface BookManifest {
   highlights?: string[]
   order?: number
   updatedAt?: string
+  downloadUrl?: string
+  resourceSite?: {
+    id: string
+    name: string
+    baseUrl: string
+  }
   chapters: BookChapter[]
 }
 
@@ -41,10 +47,16 @@ export interface BookSummary {
   language: string
   updatedAt?: string
   chapterCount: number
+  downloadUrl?: string
+  resourceSite?: {
+    id: string
+    name: string
+    baseUrl: string
+  }
 }
 
 function booksDirectory() {
-  return join(process.cwd(), 'config', 'books')
+  return join(process.cwd(), '.resource-cache', 'books')
 }
 
 export function loadBooks(): BookManifest[] {
@@ -79,9 +91,11 @@ export function toBookSummary(book: BookManifest): BookSummary {
     language: book.language ?? 'zh-CN',
     updatedAt: book.updatedAt,
     chapterCount: book.chapters.length,
+    downloadUrl: book.downloadUrl,
+    resourceSite: book.resourceSite,
   }
 }
 
 export function chapterFilePath(bookId: string, slug: string) {
-  return join(process.cwd(), 'content', 'books', bookId, `${slug}.md`)
+  return join(process.cwd(), '.resource-cache', 'content', 'books', bookId, `${slug}.md`)
 }

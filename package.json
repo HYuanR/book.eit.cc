@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nuxt dev",
-    "build": "nuxt build",
-    "generate": "nuxt generate",
+    "sync:resources": "node scripts/sync-resources.mjs",
+    "dev": "node scripts/sync-resources.mjs && nuxt dev",
+    "build": "node scripts/sync-resources.mjs && nuxt build",
+    "generate": "node scripts/sync-resources.mjs && nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare && node scripts/patch-zreader.cjs"
+    "postinstall": "node scripts/sync-resources.mjs --meta-only && nuxt prepare && node scripts/patch-zreader.cjs"
   },
   "dependencies": {
     "@tiptap/core": "^3.35.2",

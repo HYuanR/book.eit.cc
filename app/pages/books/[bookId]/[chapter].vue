@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { TocEntry } from 'zreader/react'
 import type { BookManifest } from '~/composables/useBook'
+import { downloadRemoteFile } from '~/utils/download'
 
 definePageMeta({ layout: false })
 
@@ -86,8 +87,29 @@ if (!content.value) {
 }
 
 const readerReady = ref(false)
+const readerFailed = ref(false)
 const copied = ref(false)
+const { begin: beginLoading, end: endLoading } = useTopLoading()
 let copyTimer: ReturnType<typeof setTimeout> | null = null
+
+const downloadUrl = computed(() => currentBook.downloadUrl || '')
+
+function handleReaderFailed() {
+  readerFailed.value = true
+}
+
+async function downloadWholeBook() {
+  if (!downloadUrl.value) return
+  await downloadRemoteFile(downloadUrl.value, `${currentBook.title}.txt`)
+}
+
+onMounted(() => {
+  beginLoading('reader')
+})
+
+watch([readerReady, readerFailed], ([ready, failed]) => {
+  if (ready || failed) endLoading('reader')
+})
 
 function handleThemeChange(mode: 'light' | 'dark') {
   if (theme.value !== mode) {
@@ -133,6 +155,7 @@ function downloadChapter() {
 
 onBeforeUnmount(() => {
   if (copyTimer) clearTimeout(copyTimer)
+  endLoading('reader')
 })
 </script>
 
@@ -148,6 +171,7 @@ onBeforeUnmount(() => {
         :content-hash="content!.contentHash"
         :initial-theme="theme"
         @ready="readerReady = true"
+        @failed="handleReaderFailed"
         @theme-change="handleThemeChange"
       />
     </div>
@@ -156,9 +180,11 @@ onBeforeUnmount(() => {
       <nav class="reader-fallback-nav" aria-label="阅读导航">
         <NuxtLink :to="bookHref">← {{ currentBook.title }}</NuxtLink>
         <span>{{ displayTitle }}</span>
-        <span class="reader-fallback-status" aria-hidden="true">
-          <span class="reader-spinner" />
-          正在加载阅读器
+        <span v-if="!readerFailed" class="reader-fallback-status" aria-hidden="true">
+          正在加载阅读器…
+        </span>
+        <span v-else class="reader-fallback-status" aria-hidden="true">
+          阅读器加载失败，已显示静态正文
         </span>
       </nav>
       <article class="prose reader-fallback-content">
@@ -195,11 +221,13 @@ onBeforeUnmount(() => {
         </svg>
       </button>
       <a
+        v-if="downloadUrl"
         class="reader-tool-btn"
-        :href="`/downloads/${currentBook.id}.txt`"
+        :href="downloadUrl"
         :download="`${currentBook.title}.txt`"
         title="下载全书"
         aria-label="下载全书"
+        @click.prevent="downloadWholeBook"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2.5Z" />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BookManifest } from '~/composables/useBook'
+import { downloadRemoteFile } from '~/utils/download'
 
 const route = useRoute()
 const config = useResources()
@@ -116,6 +117,12 @@ function loadMoreChapters(group: ChapterGroup) {
   const key = groupKey(group)
   visibleCounts[key] = getVisibleCount(group) + LOAD_MORE_STEP
 }
+
+const downloadUrl = computed(() => currentBook.downloadUrl || '')
+async function downloadWholeBook() {
+  if (!downloadUrl.value) return
+  await downloadRemoteFile(downloadUrl.value, `${currentBook.title}.txt`)
+}
 </script>
 
 <template>
@@ -165,9 +172,11 @@ function loadMoreChapters(group: ChapterGroup) {
             {{ page.startReading }}
           </NuxtLink>
           <a
+            v-if="downloadUrl"
             class="btn"
-            :href="`/downloads/${currentBook.id}.txt`"
+            :href="downloadUrl"
             :download="`${currentBook.title}.txt`"
+            @click.prevent="downloadWholeBook"
           >
             下载全书
           </a>

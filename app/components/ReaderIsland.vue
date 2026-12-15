@@ -15,6 +15,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   ready: []
+  failed: []
   themeChange: [theme: 'light' | 'dark']
 }>()
 
@@ -60,6 +61,7 @@ onMounted(async () => {
   try {
     await import('zreader/styles.css')
     const React = (await import('react')).default
+    const { flushSync } = await import('react-dom')
     const { createRoot } = await import('react-dom/client')
     const { ReaderProvider, Reader } = await import('zreader/react')
 
@@ -84,27 +86,31 @@ onMounted(async () => {
       defaultTheme: props.initialTheme,
     }
 
-    reactRoot = createRoot(hostEl.value)
-    reactRoot.render(
-      React.createElement(
-        ReaderProvider,
-        {
-          books: props.books,
-          options,
-          adapter: readerAdapter,
-          hrefFor,
-          manageTheme: true,
-        },
-        React.createElement(Reader, {
-          book: props.bookId,
-          chapter: props.chapterId,
-          html: props.html,
-          toc: props.toc,
-          contentHash: props.contentHash,
-          backHref: backHref(),
-        }),
-      ),
-    )
+    const root = createRoot(hostEl.value)
+    reactRoot = root
+    // 同步提交首次渲染，避免在后台标签页中 requestAnimationFrame 被挂起导致加载条不结束
+    flushSync(() => {
+      root.render(
+        React.createElement(
+          ReaderProvider,
+          {
+            books: props.books,
+            options,
+            adapter: readerAdapter,
+            hrefFor,
+            manageTheme: true,
+          },
+          React.createElement(Reader, {
+            book: props.bookId,
+            chapter: props.chapterId,
+            html: props.html,
+            toc: props.toc,
+            contentHash: props.contentHash,
+            backHref: backHref(),
+          }),
+        ),
+      )
+    })
 
     themeObserver = new MutationObserver(syncThemeFromClass)
     themeObserver.observe(document.documentElement, {
@@ -113,9 +119,10 @@ onMounted(async () => {
     })
     syncThemeFromClass()
 
-    requestAnimationFrame(() => emit('ready'))
+    queueMicrotask(() => emit('ready'))
   } catch (error) {
     console.error('[ReaderIsland] zreader 加载失败，保留静态阅读内容。', error)
+    emit('failed')
   }
 })
 

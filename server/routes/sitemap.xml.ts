@@ -1,4 +1,4 @@
-import resources from '../../config/resources.json'
+import resources from '../../.resource-cache/resources.json'
 import { loadBooks } from '../utils/library'
 
 export default defineEventHandler((event) => {

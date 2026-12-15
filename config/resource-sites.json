@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "defaultSite": "bres",
+  "sites": [
+    {
+      "id": "bres",
+      "name": "bres 资源站",
+      "baseUrl": "https://bres.eit.cc",
+      "enabled": true
+    }
+  ]
+}

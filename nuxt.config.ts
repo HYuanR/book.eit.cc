@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 interface BookConfig {
@@ -8,22 +8,22 @@ interface BookConfig {
   chapters: Array<{ slug: string }>
 }
 
-const booksDir = join(process.cwd(), 'config', 'books')
+const cacheDir = join(process.cwd(), '.resource-cache')
+const booksDir = join(cacheDir, 'books')
+if (!existsSync(booksDir)) {
+  throw new Error('Missing .resource-cache/books. Run `node scripts/sync-resources.mjs` first (or use npm run generate).')
+}
 const books = readdirSync(booksDir)
   .filter((file) => file.endsWith('.json'))
   .map((file) => JSON.parse(readFileSync(join(booksDir, file), 'utf8')) as BookConfig)
+  .sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999))
 
 const categories = [...new Set(books.map((book) => book.category).filter(Boolean))] as string[]
 const tags = [...new Set(books.flatMap((book) => book.tags ?? []))]
 
 const libraryRoutes = books.flatMap((book) => [
   `/books/${book.id}/`,
-  `/api/books/${book.id}.json`,
-  `/downloads/${book.id}.txt`,
-  ...book.chapters.flatMap((chapter) => [
-    `/books/${book.id}/${chapter.slug}/`,
-    `/api/books/${book.id}/chapters/${chapter.slug}.json`,
-  ]),
+  ...book.chapters.map((chapter) => `/books/${book.id}/${chapter.slug}/`),
 ])
 
 const browseRoutes = [
@@ -34,8 +34,9 @@ const browseRoutes = [
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-16',
   devtools: { enabled: false },
+  // 页面切换不使用淡入淡出，直接即时切换
   app: {
-    pageTransition: { name: 'page', mode: 'out-in' },
+    pageTransition: false,
   },
   experimental: {
     prerenderErrorPages: [404],
@@ -51,14 +52,12 @@ export default defineNuxtConfig({
         '/search/',
         '/categories/',
         '/tags/',
-        '/api/books.json',
-        '/api/search-index.json',
         ...libraryRoutes,
         ...browseRoutes,
         '/robots.txt',
         '/sitemap.xml',
-        '/resources.json',
       ],
+      ignore: ['/api', '/downloads', '/resources.json'],
       crawlLinks: true,
       failOnError: true,
     },

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BookSummary } from '~/composables/useBook'
+import { RESOURCE_SITES } from '~/composables/useResources'
 
 interface SearchEntry {
   bookId: string
@@ -16,8 +17,8 @@ interface SearchEntry {
   part: string
   description: string
   highlights: string[]
-  content: string
-  comments: string[]
+  content?: string
+  comments?: string[]
 }
 
 type SearchMode = 'fuzzy' | 'exact' | 'deep'
@@ -48,44 +49,115 @@ const filters = reactive({
   language: String(route.query.language ?? ''),
 })
 
-const index = ref<SearchEntry[] | null>(null)
-const loading = ref(false)
-const loadError = ref(false)
-let loadPromise: Promise<void> | null = null
+const { begin: beginLoading, end: endLoading } = useTopLoading()
+const liteIndex = ref<SearchEntry[] | null>(null)
+const fullIndex = ref<SearchEntry[] | null>(null)
+const liteLoading = ref(false)
+const fullLoading = ref(false)
+const liteError = ref(false)
+const fullError = ref(false)
+let litePromise: Promise<void> | null = null
+let fullPromise: Promise<void> | null = null
 
-async function ensureIndex() {
-  if (index.value) return
-  if (loadPromise) return loadPromise
-  loading.value = true
-  loadError.value = false
-  loadPromise = (async () => {
+async function fetchIndexFromSites(key: 'searchLiteUrl' | 'searchIndexUrl') {
+  const sites = RESOURCE_SITES.filter((site) => site[key])
+  if (!sites.length) throw new Error('No resource site configured')
+  const lists = await Promise.all(sites.map(async (site) => {
+    const res = await fetch(site[key])
+    if (!res.ok) throw new Error(`${site.id}: ${res.status}`)
+    return (await res.json()) as SearchEntry[]
+  }))
+  return lists.flat()
+}
+
+function ensureLiteIndex() {
+  if (liteIndex.value) return Promise.resolve()
+  if (litePromise) return litePromise
+  liteLoading.value = true
+  liteError.value = false
+  beginLoading('search-lite')
+  litePromise = (async () => {
     try {
-      const res = await fetch('/api/search-index.json')
-      if (!res.ok) throw new Error(String(res.status))
-      index.value = (await res.json()) as SearchEntry[]
+      liteIndex.value = await fetchIndexFromSites('searchLiteUrl')
     } catch {
-      loadError.value = true
-      loadPromise = null
+      liteError.value = true
+      litePromise = null
     } finally {
-      loading.value = false
+      liteLoading.value = false
+      endLoading('search-lite')
     }
   })()
-  return loadPromise
+  return litePromise
+}
+
+function ensureFullIndex() {
+  if (fullIndex.value) return Promise.resolve()
+  if (fullPromise) return fullPromise
+  fullLoading.value = true
+  fullError.value = false
+  beginLoading('search-full')
+  fullPromise = (async () => {
+    try {
+      fullIndex.value = await fetchIndexFromSites('searchIndexUrl')
+    } catch {
+      fullError.value = true
+      fullPromise = null
+    } finally {
+      fullLoading.value = false
+      endLoading('search-full')
+    }
+  })()
+  return fullPromise
+}
+
+function ensureActiveIndex() {
+  return mode.value === 'deep' ? ensureFullIndex() : ensureLiteIndex()
 }
 
 watch(
-  query,
-  (value) => {
-    if (value.trim()) ensureIndex()
+  [query, mode],
+  () => {
+    if (!query.value.trim()) return
+    ensureActiveIndex()
   },
   { immediate: true },
 )
 
+const activeIndex = computed(() => (mode.value === 'deep' ? fullIndex.value : liteIndex.value))
+const activeLoading = computed(() => (
+  mode.value === 'deep'
+    ? fullLoading.value && !fullIndex.value
+    : liteLoading.value && !liteIndex.value
+))
+const activeError = computed(() => (
+  mode.value === 'deep'
+    ? fullError.value && !fullIndex.value
+    : liteError.value && !liteIndex.value
+))
+
 const categories = computed(() =>
   [...new Set(bookList.value.map((b) => b.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
 )
+function splitAuthors(author: string) {
+  const result: string[] = []
+  let current = ''
+  let depth = 0
+  for (const ch of author) {
+    if (ch === '（' || ch === '(') depth += 1
+    if ((ch === '）' || ch === ')') && depth > 0) depth -= 1
+    if (depth === 0 && /[、,，]/.test(ch)) {
+      if (current.trim()) result.push(current.trim())
+      current = ''
+    } else {
+      current += ch
+    }
+  }
+  if (current.trim()) result.push(current.trim())
+  return result
+}
+
 const authors = computed(() =>
-  [...new Set(bookList.value.flatMap((b) => b.author.split(/[、,，]/).map((a) => a.trim()).filter(Boolean)))]
+  [...new Set(bookList.value.flatMap((b) => splitAuthors(b.author)))]
     .sort((a, b) => a.localeCompare(b, 'zh-CN')),
 )
 const tags = computed(() =>
@@ -156,7 +228,7 @@ function matchesQuery(entry: SearchEntry, keyword: string) {
     entry.title,
     entry.description,
     ...(entry.highlights ?? []),
-    entry.content,
+    entry.content ?? '',
     ...(entry.comments ?? []),
   ].join(' ').toLowerCase()
   return tokens.every((token) => haystack.includes(token))
@@ -164,8 +236,8 @@ function matchesQuery(entry: SearchEntry, keyword: string) {
 
 const results = computed(() => {
   const keyword = query.value.trim()
-  if (!keyword || !index.value) return []
-  return index.value.filter((entry) => matchesFilters(entry) && matchesQuery(entry, keyword))
+  if (!keyword || !activeIndex.value) return []
+  return activeIndex.value.filter((entry) => matchesFilters(entry) && matchesQuery(entry, keyword))
 })
 
 const visibleLimit = ref(30)
@@ -210,7 +282,7 @@ function snippetFor(entry: SearchEntry) {
       .find((text) => tokens.some((token) => text.toLowerCase().includes(token)))
     if (featured) return featured
   }
-  return entry.description || entry.content.slice(0, 120)
+  return entry.description || (entry.content ?? '').slice(0, 120)
 }
 
 usePageSeo({
@@ -320,14 +392,13 @@ usePageSeo({
       </div>
     </section>
 
-    <section v-else-if="loading" class="search-loading" aria-live="polite">
-      <span class="loading-spinner" aria-hidden="true" />
+    <section v-else-if="activeLoading" class="search-loading" aria-live="polite">
       <span>正在加载搜索索引…</span>
     </section>
 
-    <section v-else-if="loadError" class="search-empty">
+    <section v-else-if="activeError" class="search-empty">
       <p class="empty-state">搜索索引加载失败。</p>
-      <button type="button" class="btn" @click="ensureIndex">重试</button>
+      <button type="button" class="btn" @click="ensureActiveIndex">重试</button>
     </section>
 
     <template v-else>

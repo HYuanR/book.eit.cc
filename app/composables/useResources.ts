@@ -1,4 +1,27 @@
-import resources from '../../config/resources.json'
+import resources from '../../.resource-cache/resources.json'
+import sites from '../../.resource-cache/sites.json'
+
+export interface ResourceSiteInfo {
+  id: string
+  name: string
+  baseUrl: string
+  bookSite?: string
+  schemaVersion?: number
+  contract?: string
+  catalogUrl: string
+  resourcesUrl: string
+  searchLiteUrl: string
+  searchIndexUrl: string
+  coversBase: string
+  contentBase: string
+  downloadsBase: string
+  bookCount?: number
+  chapterCount?: number
+  updatedAt?: string
+  generatedAt?: string
+}
+
+export const RESOURCE_SITES = sites as ResourceSiteInfo[]
 
 export interface ChapterItem {
   slug: string
