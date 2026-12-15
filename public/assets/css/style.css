@@ -880,6 +880,38 @@ p {
   margin-top: 0.75rem;
 }
 
+.chapter-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 0.85rem 0 0.25rem;
+}
+
+.load-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.load-more-btn svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.load-more-btn:hover {
+  color: var(--accent);
+  background: var(--surface);
+}
+
 /* ===== 阅读器页面 ===== */
 .reader-page {
   flex: 1 0 auto;

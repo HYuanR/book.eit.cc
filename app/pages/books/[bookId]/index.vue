@@ -47,8 +47,13 @@ useHead({
   ],
 })
 
-const chapterGroups = computed(() => {
-  const groups: Array<{ part: string; chapters: BookManifest['chapters'] }> = []
+interface ChapterGroup {
+  part: string
+  chapters: BookManifest['chapters']
+}
+
+const chapterGroups = computed<ChapterGroup[]>(() => {
+  const groups: ChapterGroup[] = []
   for (const chapter of book.value?.chapters ?? []) {
     const part = chapter.part ?? ''
     const lastGroup = groups.at(-1)
@@ -60,6 +65,35 @@ const chapterGroups = computed(() => {
   }
   return groups
 })
+
+// 仅保存在当前页面内存中，不写入 localStorage / sessionStorage，刷新后自动恢复默认数量
+const CHAPTER_BATCH_SIZE = 16
+const visibleCounts = reactive<Record<string, number>>({})
+
+function groupKey(group: ChapterGroup) {
+  return group.part || '__default__'
+}
+
+function getVisibleCount(group: ChapterGroup) {
+  return visibleCounts[groupKey(group)] ?? CHAPTER_BATCH_SIZE
+}
+
+function visibleChapters(group: ChapterGroup) {
+  return group.chapters.slice(0, getVisibleCount(group))
+}
+
+function hasMoreChapters(group: ChapterGroup) {
+  return getVisibleCount(group) < group.chapters.length
+}
+
+function remainingChapters(group: ChapterGroup) {
+  return Math.max(group.chapters.length - getVisibleCount(group), 0)
+}
+
+function loadMoreChapters(group: ChapterGroup) {
+  const key = groupKey(group)
+  visibleCounts[key] = getVisibleCount(group) + CHAPTER_BATCH_SIZE
+}
 </script>
 
 <template>
@@ -123,7 +157,7 @@ const chapterGroups = computed(() => {
             </svg>
           </summary>
           <ol class="chapter-list">
-            <li v-for="chapter in group.chapters" :key="chapter.slug">
+            <li v-for="chapter in visibleChapters(group)" :key="chapter.slug">
               <NuxtLink :to="chapterHref(chapter.slug)">
                 <span class="chapter-list-title">
                   <span v-if="chapter.label" class="chapter-list-label">{{ chapter.label }}</span>
@@ -132,6 +166,28 @@ const chapterGroups = computed(() => {
               </NuxtLink>
             </li>
           </ol>
+
+          <div v-if="hasMoreChapters(group)" class="chapter-load-more">
+            <button
+              type="button"
+              class="load-more-btn"
+              :aria-label="`加载更多章节，剩余 ${remainingChapters(group)} 章`"
+              @click="loadMoreChapters(group)"
+            >
+              <span>加载更多</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          </div>
         </details>
       </div>
     </section>
