@@ -13,17 +13,12 @@
     "dark": "#0d1117"
   },
   "assets": {
-    "version": "2026-12-16",
-    "favicon": "/favicon.svg",
+    "version": "2026-12-16-2",
+    "favicon": "/assets/images/favicon.svg",
     "stylesheets": [
       "/assets/css/style.css"
     ],
-    "scripts": [
-      {
-        "src": "/assets/js/main.js",
-        "defer": true
-      }
-    ]
+    "scripts": []
   },
   "navigation": [
     {

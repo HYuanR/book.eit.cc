@@ -1,4 +1,4 @@
-import resources from '../../resources.json'
+import resources from '../../config/resources.json'
 
 export default defineEventHandler((event) => {
   setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8')

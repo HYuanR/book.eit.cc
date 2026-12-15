@@ -11,17 +11,35 @@ npm run generate # 生成静态站点到 .output/public
 npm run preview  # 预览构建结果
 ```
 
-## 目录说明
+## 目录结构
 
-- `resources.json`：全站静态资源与配置表（站点信息、导航、SEO、样式/脚本资源、章节列表）
-- `app/`：Nuxt 应用源码（页面、组件、布局、composables）
-- `public/`：原样复制到输出目录的静态文件（CSS、JS、favicon、CNAME）
-- `server/routes/`：静态生成的 `robots.txt`、`sitemap.xml`、`resources.json`
-- `.github/workflows/deploy.yml`：推送到 `main` 后自动构建并部署到 GitHub Pages
+```text
+book.eit.cc/
+├── app/                    # Nuxt 应用源码
+│   ├── app.vue             # 根组件，注入全局 head
+│   ├── error.vue           # 错误页
+│   ├── components/         # 公共组件（头部、页脚）
+│   ├── composables/        # useResources 等组合式函数
+│   ├── layouts/            # 页面布局
+│   └── pages/              # 页面路由
+├── config/
+│   └── resources.json      # 全站静态资源与配置表
+├── public/                 # 原样复制到输出目录的静态文件
+│   ├── CNAME
+│   └── assets/
+│       ├── css/style.css
+│       └── images/favicon.svg
+├── server/
+│   └── routes/             # 静态生成的 robots.txt / sitemap.xml / resources.json
+├── .github/workflows/      # GitHub Actions 自动部署
+├── nuxt.config.ts
+├── package.json
+└── tsconfig.json
+```
 
-## resources.json 说明
+## config/resources.json 说明
 
-所有页面、组件和静态路由都从 `resources.json` 读取配置：
+所有页面、组件和静态路由都从 `config/resources.json` 读取配置：
 
 - `site`：站点名称、域名、语言、描述、版权、更新时间
 - `theme`：浅色/深色浏览器主题色
@@ -40,5 +58,5 @@ npm run preview  # 预览构建结果
 }
 ```
 
-修改 `resources.json` 后提交推送，GitHub Actions 会自动重新生成并部署。
+修改配置后提交推送，GitHub Actions 会自动重新生成并部署。
 `assets.version` 变化会给 CSS/JS/favicon 链接追加新的 `?v=` 参数，用于刷新浏览器缓存。

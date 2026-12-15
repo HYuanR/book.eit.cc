@@ -1,4 +1,4 @@
-import resources from '../../resources.json'
+import resources from '../../config/resources.json'
 
 export interface ChapterItem {
   slug: string
