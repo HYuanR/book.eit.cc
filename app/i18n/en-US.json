@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "locale": "en-US",
+    "label": "English",
+    "htmlLang": "en"
+  },
+  "nav": {
+    "books": "All Books",
+    "categories": "Categories",
+    "tags": "Tags",
+    "search": "Search"
+  },
+  "common": {
+    "loading": "Loading…",
+    "back": "Back",
+    "search": "Search",
+    "download": "Download",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close"
+  },
+  "readerTools": {
+    "toolbar": "Reading tools",
+    "copyChapter": "Copy chapter",
+    "copied": "Copied",
+    "downloadChapter": "Download chapter",
+    "downloadBook": "Download book",
+    "loadingReader": "Loading reader"
+  },
+  "search": {
+    "title": "Search Library",
+    "placeholder": "Book title, chapter, author or keyword",
+    "modes": {
+      "fuzzy": "Fuzzy search",
+      "exact": "Exact search",
+      "deep": "Deep search"
+    },
+    "filters": {
+      "category": "Category",
+      "author": "Author",
+      "tag": "Tag",
+      "year": "Era",
+      "rating": "Rating",
+      "language": "Language"
+    }
+  }
+}

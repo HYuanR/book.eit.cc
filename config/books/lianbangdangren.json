@@ -692,5 +692,13 @@
       "updatedAt": "2026-12-16"
     }
   ],
-  "cover": "/assets/images/books/lianbangdangren.svg"
+  "cover": "/assets/images/books/lianbangdangren.svg",
+  "category": "政治",
+  "year": "1788",
+  "rating": 4.5,
+  "language": "en",
+  "highlights": [
+    "General Introduction For the Independent Journal. Saturday, October 27, 1787 HAMILTON To the People ",
+    "Concerning Dangers from Foreign Force and Influence For the Independent Journal. Wednesday, October "
+  ]
 }

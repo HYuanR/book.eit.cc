@@ -18,6 +18,11 @@ export interface BookManifest {
   description: string
   cover?: string
   tags?: string[]
+  category?: string
+  year?: string
+  rating?: number
+  language?: string
+  highlights?: string[]
   order?: number
   updatedAt?: string
   chapters: BookChapter[]
@@ -30,6 +35,10 @@ export interface BookSummary {
   description: string
   cover?: string
   tags: string[]
+  category: string
+  year: string
+  rating: number | null
+  language: string
   updatedAt?: string
   chapterCount: number
 }
@@ -64,6 +73,10 @@ export function toBookSummary(book: BookManifest): BookSummary {
     description: book.description,
     cover: book.cover,
     tags: book.tags ?? [],
+    category: book.category ?? '未分类',
+    year: book.year ?? '',
+    rating: book.rating ?? null,
+    language: book.language ?? 'zh-CN',
     updatedAt: book.updatedAt,
     chapterCount: book.chapters.length,
   }

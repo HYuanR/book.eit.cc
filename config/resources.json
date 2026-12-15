@@ -10,11 +10,11 @@
     "updatedAt": "2026-12-16"
   },
   "theme": {
-    "light": "#ffffff",
-    "dark": "#0d1117"
+    "light": "#fbfaf6",
+    "dark": "#0f1211"
   },
   "assets": {
-    "version": "2026-12-16-11",
+    "version": "2026-12-16-12",
     "favicon": "/assets/images/favicon.svg",
     "stylesheets": [
       "/assets/css/style.css"
@@ -25,6 +25,18 @@
     {
       "label": "全部书籍",
       "to": "/"
+    },
+    {
+      "label": "分类",
+      "to": "/categories/"
+    },
+    {
+      "label": "标签",
+      "to": "/tags/"
+    },
+    {
+      "label": "搜索",
+      "to": "/search/"
     }
   ],
   "footerNavigation": [

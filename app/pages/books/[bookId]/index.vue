@@ -133,12 +133,29 @@ function loadMoreChapters(group: ChapterGroup) {
       </div>
 
       <div class="book-detail-info">
-        <p class="eyebrow">书籍</p>
+        <p class="eyebrow">
+          <NuxtLink
+            v-if="currentBook.category"
+            :to="`/categories/${encodeURIComponent(currentBook.category)}/`"
+          >
+            {{ currentBook.category }}
+          </NuxtLink>
+          <span v-else>书籍</span>
+          <template v-if="currentBook.year">
+            <span class="eyebrow-sep">·</span>
+            <span>{{ currentBook.year }}</span>
+          </template>
+        </p>
         <h1>{{ currentBook.title }}</h1>
-        <p v-if="currentBook.author" class="book-detail-author">{{ currentBook.author }} 著</p>
+        <p v-if="currentBook.author" class="book-detail-author">
+          {{ currentBook.author }} 著
+          <span v-if="currentBook.rating" class="book-detail-rating">★ {{ currentBook.rating.toFixed(1) }}</span>
+        </p>
 
         <ul v-if="currentBook.tags?.length" class="tag-list" aria-label="书籍标签">
-          <li v-for="tag in currentBook.tags" :key="tag" class="tag">{{ tag }}</li>
+          <li v-for="tag in currentBook.tags" :key="tag">
+            <NuxtLink class="tag" :to="`/tags/${encodeURIComponent(tag)}/`">{{ tag }}</NuxtLink>
+          </li>
         </ul>
 
         <p class="book-detail-desc">{{ currentBook.description }}</p>
@@ -147,7 +164,16 @@ function loadMoreChapters(group: ChapterGroup) {
           <NuxtLink v-if="firstChapterHref" class="btn btn-primary" :to="firstChapterHref">
             {{ page.startReading }}
           </NuxtLink>
-          <span class="book-detail-count">共 {{ currentBook.chapters.length }} 章</span>
+          <a
+            class="btn"
+            :href="`/downloads/${currentBook.id}.txt`"
+            :download="`${currentBook.title}.txt`"
+          >
+            下载全书
+          </a>
+          <span class="book-detail-count">
+            共 {{ currentBook.chapters.length }} 章<template v-if="currentBook.language === 'en'"> · 英文</template>
+          </span>
         </div>
       </div>
     </section>

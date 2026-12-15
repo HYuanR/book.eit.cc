@@ -220,5 +220,13 @@
       "updatedAt": "2026-12-16"
     }
   ],
-  "cover": "/assets/images/books/junzhulun.svg"
+  "cover": "/assets/images/books/junzhulun.svg",
+  "category": "政治",
+  "year": "1513",
+  "rating": 4.6,
+  "language": "en",
+  "highlights": [
+    "All states, all powers, that have held and hold rule over men have been and are either republics or ",
+    "I will leave out all discussion on republics, inasmuch as in another place I have written of them at"
+  ]
 }

@@ -87,28 +87,18 @@ useHead({
           autocomplete="off"
         >
       </div>
-      <p class="library-count">
-        共 {{ bookList.length }} 部书籍<span v-if="query.trim()"> · 找到 {{ filteredBooks.length }} 部</span>
-      </p>
+      <div class="library-toolbar-right">
+        <p class="library-count">
+          共 {{ bookList.length }} 部书籍<span v-if="query.trim()"> · 找到 {{ filteredBooks.length }} 部</span>
+        </p>
+        <NuxtLink class="library-advanced-link" :to="query.trim() ? { path: '/search/', query: { q: query.trim() } } : '/search/'">
+          高级搜索 →
+        </NuxtLink>
+      </div>
     </section>
 
     <section v-if="filteredBooks.length" class="book-grid" aria-label="书籍列表">
-      <article v-for="book in filteredBooks" :key="book.id" class="book-card">
-        <NuxtLink class="book-card-link" :to="`/books/${book.id}/`">
-          <BookCover :book="book" />
-          <div class="book-card-body">
-            <h2 class="book-card-title">{{ book.title }}</h2>
-            <p class="book-card-author">{{ book.author }}</p>
-            <p class="book-card-desc">{{ book.description }}</p>
-            <div class="book-card-meta">
-              <span>{{ book.chapterCount }} 章</span>
-              <span v-for="tag in (book.tags ?? []).slice(0, 2)" :key="tag" class="tag">
-                {{ tag }}
-              </span>
-            </div>
-          </div>
-        </NuxtLink>
-      </article>
+      <BookCard v-for="book in filteredBooks" :key="book.id" :book="book" />
     </section>
 
     <p v-else class="empty-state library-empty">{{ page.empty }}</p>

@@ -309,5 +309,13 @@
       "updatedAt": "2026-12-16"
     }
   ],
-  "cover": "/assets/images/books/jiuzhidu.svg"
+  "cover": "/assets/images/books/jiuzhidu.svg",
+  "category": "历史",
+  "year": "1856",
+  "rating": 4.7,
+  "language": "en",
+  "highlights": [
+    "Nothing is better fitted to give a lesson in modesty to philosophers and statesmen than the history ",
+    "One of the first acts of the French Revolution was to attack the Church; and amongst all the passion"
+  ]
 }

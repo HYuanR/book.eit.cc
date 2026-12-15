@@ -86,12 +86,54 @@ if (!content.value) {
 }
 
 const readerReady = ref(false)
+const copied = ref(false)
+let copyTimer: ReturnType<typeof setTimeout> | null = null
 
 function handleThemeChange(mode: 'light' | 'dark') {
   if (theme.value !== mode) {
     setTheme(mode)
   }
 }
+
+function getChapterText() {
+  const article = document.querySelector('.zreader-island article')
+  return article?.innerText?.trim()
+    || document.querySelector('.zreader-island')?.innerText?.trim()
+    || ''
+}
+
+async function copyChapter() {
+  const text = getChapterText()
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+    copied.value = true
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => { copied.value = false }, 1600)
+  } catch {
+    // 忽略剪贴板权限异常
+  }
+}
+
+function downloadChapter() {
+  const text = getChapterText()
+  if (!text) return
+  const filename = `${currentBook.title} - ${displayTitle}.txt`.replace(/[\\/:*?"<>|]/g, '_')
+  const blob = new Blob([`${currentBook.title}\n${displayTitle}\n\n${text}\n`], {
+    type: 'text/plain;charset=utf-8',
+  })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(link.href)
+}
+
+onBeforeUnmount(() => {
+  if (copyTimer) clearTimeout(copyTimer)
+})
 </script>
 
 <template>
@@ -123,6 +165,47 @@ function handleThemeChange(mode: 'light' | 'dark') {
         <h1>{{ displayTitle }}</h1>
         <div v-html="content!.html" />
       </article>
+    </div>
+
+    <div v-if="readerReady" class="reader-tools" role="toolbar" aria-label="阅读工具">
+      <button
+        type="button"
+        class="reader-tool-btn"
+        :title="copied ? '已复制' : '复制本章'"
+        :aria-label="copied ? '已复制' : '复制本章'"
+        @click="copyChapter"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="12" height="12" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+        <span v-if="copied" class="reader-tool-feedback">已复制</span>
+      </button>
+      <button
+        type="button"
+        class="reader-tool-btn"
+        title="下载本章"
+        aria-label="下载本章"
+        @click="downloadChapter"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 21h14" />
+        </svg>
+      </button>
+      <a
+        class="reader-tool-btn"
+        :href="`/downloads/${currentBook.id}.txt`"
+        :download="`${currentBook.title}.txt`"
+        title="下载全书"
+        aria-label="下载全书"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2.5Z" />
+          <path d="M8 7h7M8 11h7" />
+        </svg>
+      </a>
     </div>
   </div>
 </template>

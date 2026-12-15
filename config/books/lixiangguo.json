@@ -92,5 +92,13 @@
       "updatedAt": "2026-12-16"
     }
   ],
-  "cover": "/assets/images/books/lixiangguo.svg"
+  "cover": "/assets/images/books/lixiangguo.svg",
+  "category": "哲学",
+  "year": "约前375年",
+  "rating": 4.7,
+  "language": "en",
+  "highlights": [
+    "The Republic opens with a truly Greek scene—a festival in honour of the goddess Bendis which is held",
+    "Thrasymachus is pacified, but the intrepid Glaucon insists on continuing the argument. He is not sat"
+  ]
 }

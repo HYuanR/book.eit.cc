@@ -17,6 +17,11 @@ export interface BookManifest {
   description: string
   cover?: string
   tags?: string[]
+  category?: string
+  year?: string
+  rating?: number
+  language?: string
+  highlights?: string[]
   order?: number
   updatedAt?: string
   chapters: BookChapterItem[]
@@ -29,6 +34,10 @@ export interface BookSummary {
   description: string
   cover?: string
   tags: string[]
+  category: string
+  year: string
+  rating: number | null
+  language: string
   updatedAt?: string
   chapterCount: number
 }

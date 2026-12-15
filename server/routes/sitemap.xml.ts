@@ -6,11 +6,22 @@ export default defineEventHandler((event) => {
 
   const baseUrl = resources.site.url.replace(/\/$/, '')
   const defaultLastmod = resources.site.updatedAt
-  const staticPages = ['/about/', '/feedback/', '/infringement/']
+  const books = loadBooks()
+  const categories = [...new Set(books.map((book) => book.category).filter(Boolean))] as string[]
+  const tags = [...new Set(books.flatMap((book) => book.tags ?? []))]
+
+  const staticPages = [
+    '/about/',
+    '/feedback/',
+    '/infringement/',
+    '/search/',
+    '/categories/',
+    '/tags/',
+  ]
 
   const entries = [
     { loc: `${baseUrl}/`, lastmod: defaultLastmod },
-    ...loadBooks().flatMap((book) => {
+    ...books.flatMap((book) => {
       const bookLastmod = book.updatedAt || defaultLastmod
       return [
         { loc: `${baseUrl}/books/${book.id}/`, lastmod: bookLastmod },
@@ -20,6 +31,14 @@ export default defineEventHandler((event) => {
         })),
       ]
     }),
+    ...categories.map((category) => ({
+      loc: `${baseUrl}/categories/${encodeURIComponent(category)}/`,
+      lastmod: defaultLastmod,
+    })),
+    ...tags.map((tag) => ({
+      loc: `${baseUrl}/tags/${encodeURIComponent(tag)}/`,
+      lastmod: defaultLastmod,
+    })),
     ...staticPages.map((path) => ({
       loc: `${baseUrl}${path}`,
       lastmod: defaultLastmod,
