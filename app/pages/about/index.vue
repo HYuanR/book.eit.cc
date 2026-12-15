@@ -28,15 +28,11 @@ usePageSeo({
       <p>本站基于 Nuxt 4 与 Vue 3 构建，使用 zreader 作为阅读器，通过 GitHub Actions 静态生成并部署到 GitHub Pages。</p>
       <p>阅读器的主题、字号、高亮、笔记、书签与阅读进度均保存在浏览器本地，不会上传到服务器。</p>
 
-      <h2>联系与反馈</h2>
-      <p>如果你对站点有任何建议，或者发现内容错误、链接失效等问题，欢迎通过 GitHub Issues 联系我们。</p>
+      <h2>联系站长</h2>
+      <p>如果你对站点有任何建议，或者发现内容错误、链接失效等问题，欢迎通过邮箱联系站长。</p>
       <p>
-        <a
-          class="btn btn-primary"
-          :href="config.contact.issues"
-          target="_blank"
-          rel="noopener noreferrer"
-        >前往 GitHub Issues</a>
+        <a class="btn btn-primary" :href="`mailto:${config.contact.email}`">发送邮件</a>
+        <span class="contact-email">{{ config.contact.email }}</span>
       </p>
     </article>
   </div>

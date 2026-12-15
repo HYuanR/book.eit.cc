@@ -1,6 +1,10 @@
 <script setup lang="ts">
 const config = useResources()
 const { uptime } = useUptime(config.site.launchedAt)
+
+function isFileOrExternalLink(to: string) {
+  return /^(https?:|mailto:|tel:)/.test(to) || to.endsWith('.xml')
+}
 </script>
 
 <template>
@@ -9,6 +13,9 @@ const { uptime } = useUptime(config.site.launchedAt)
       <div class="site-footer-brand">
         <p class="site-footer-name">{{ config.site.name }}</p>
         <p class="site-footer-desc">{{ config.site.description }}</p>
+        <p class="site-footer-contact">
+          站长邮箱：<a :href="`mailto:${config.contact.email}`">{{ config.contact.email }}</a>
+        </p>
       </div>
 
       <nav class="site-footer-nav" aria-label="页脚导航">
@@ -16,7 +23,8 @@ const { uptime } = useUptime(config.site.launchedAt)
           <p class="site-footer-heading">{{ group.title }}</p>
           <ul>
             <li v-for="link in group.links" :key="link.to">
-              <NuxtLink :to="link.to">{{ link.label }}</NuxtLink>
+              <a v-if="isFileOrExternalLink(link.to)" :href="link.to">{{ link.label }}</a>
+              <NuxtLink v-else :to="link.to">{{ link.label }}</NuxtLink>
             </li>
           </ul>
         </div>

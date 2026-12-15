@@ -100,8 +100,28 @@ const chapterGroups = computed(() => {
       <h2>{{ page.chaptersTitle }}</h2>
 
       <div class="chapter-groups">
-        <section v-for="group in chapterGroups" :key="group.part" class="chapter-group">
-          <h3 v-if="group.part">{{ group.part }}</h3>
+        <details
+          v-for="group in chapterGroups"
+          :key="group.part"
+          class="chapter-group"
+          :open="!group.part"
+        >
+          <summary class="chapter-group-summary">
+            <span class="chapter-group-name">{{ group.part || page.chaptersTitle }}</span>
+            <span class="chapter-group-count">{{ group.chapters.length }} 章</span>
+            <svg
+              class="chapter-group-chevron"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
           <ol class="chapter-list">
             <li v-for="chapter in group.chapters" :key="chapter.slug">
               <NuxtLink :to="chapterHref(chapter.slug)">
@@ -112,7 +132,7 @@ const chapterGroups = computed(() => {
               </NuxtLink>
             </li>
           </ol>
-        </section>
+        </details>
       </div>
     </section>
   </div>

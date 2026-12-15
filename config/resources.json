@@ -14,7 +14,7 @@
     "dark": "#0d1117"
   },
   "assets": {
-    "version": "2026-12-16-8",
+    "version": "2026-12-16-9",
     "favicon": "/assets/images/favicon.svg",
     "stylesheets": [
       "/assets/css/style.css"
@@ -37,7 +37,7 @@
         },
         {
           "label": "网站地图",
-          "to": "/sitemap/"
+          "to": "/sitemap.xml"
         }
       ]
     },
@@ -56,8 +56,7 @@
     }
   ],
   "contact": {
-    "github": "https://github.com/HYuanR/book.eit.cc",
-    "issues": "https://github.com/HYuanR/book.eit.cc/issues"
+    "email": "imphrt@outlook.com"
   },
   "pages": {
     "library": {

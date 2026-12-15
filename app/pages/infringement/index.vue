@@ -1,5 +1,8 @@
 <script setup lang="ts">
 const config = useResources()
+const complaintMailto = computed(
+  () => `mailto:${config.contact.email}?subject=${encodeURIComponent('侵权投诉')}`,
+)
 
 usePageSeo({
   title: '侵权投诉',
@@ -19,17 +22,13 @@ usePageSeo({
 
     <article class="prose">
       <h1>侵权投诉</h1>
-      <p>本站尊重知识产权。如权利人认为本站收录的内容侵犯了合法权益，请通过正式渠道联系我们，我们将及时核实并处理。</p>
+      <p>本站尊重知识产权。如权利人认为本站收录的内容侵犯了合法权益，请通过邮箱联系站长，我们将及时核实并处理。</p>
 
       <h2>投诉方式</h2>
-      <p>请通过本站 GitHub 仓库的 Issues 提交投诉，并在标题中注明「侵权投诉」：</p>
+      <p>请发送邮件至站长邮箱，并在邮件标题中注明「侵权投诉」：</p>
       <p>
-        <a
-          class="btn btn-primary"
-          :href="config.contact.issues"
-          target="_blank"
-          rel="noopener noreferrer"
-        >提交侵权投诉</a>
+        <a class="btn btn-primary" :href="complaintMailto">发送侵权投诉邮件</a>
+        <span class="contact-email">{{ config.contact.email }}</span>
       </p>
 
       <h2>请提供以下材料</h2>

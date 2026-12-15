@@ -22,14 +22,10 @@ usePageSeo({
       <p>欢迎对书站的阅读体验、页面排版、内容准确性提出建议，或者反馈使用中遇到的问题。</p>
 
       <h2>反馈方式</h2>
-      <p>请通过本站 GitHub 仓库的 Issues 提交反馈：</p>
+      <p>请发送邮件至站长邮箱：</p>
       <p>
-        <a
-          class="btn btn-primary"
-          :href="config.contact.issues"
-          target="_blank"
-          rel="noopener noreferrer"
-        >提交反馈</a>
+        <a class="btn btn-primary" :href="`mailto:${config.contact.email}`">发送邮件反馈</a>
+        <span class="contact-email">{{ config.contact.email }}</span>
       </p>
 
       <h2>建议包含的信息</h2>

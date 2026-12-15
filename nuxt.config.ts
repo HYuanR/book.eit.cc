@@ -23,6 +23,9 @@ const libraryRoutes = books.flatMap((book) => [
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-16',
   devtools: { enabled: false },
+  app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
+  },
   experimental: {
     prerenderErrorPages: [404],
   },
@@ -32,11 +35,9 @@ export default defineNuxtConfig({
       routes: [
         '/',
         '/about/',
-        '/sitemap/',
         '/feedback/',
         '/infringement/',
         '/api/books.json',
-        '/api/sitemap.json',
         ...libraryRoutes,
         '/robots.txt',
         '/sitemap.xml',

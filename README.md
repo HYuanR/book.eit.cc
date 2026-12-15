@@ -98,8 +98,8 @@ book.eit.cc/
 - `theme`：浅色/深色浏览器主题色
 - `assets`：favicon、样式表、脚本路径和缓存版本号
 - `navigation`：顶部导航
-- `footerNavigation`：页脚链接分组（关于站点、网站地图、反馈建议、侵权投诉）
-- `contact`：GitHub 仓库与 Issues 地址，用于反馈与投诉
+- `footerNavigation`：页脚链接分组（关于站点、网站地图、反馈建议、侵权投诉；网站地图指向 `/sitemap.xml`）
+- `contact`：站长联系邮箱，用于反馈与投诉
 - `pages`：书库首页与书籍页文案
 
 修改配置后提交推送，GitHub Actions 会自动重新生成并部署。
@@ -119,8 +119,7 @@ book.eit.cc/
 - `/books/<bookId>/`：书籍详情页，展示封面、作者、简介、标签、分组章节目录
 - `/books/<bookId>/<chapter>/`：章节阅读页，服务端输出静态正文兜底，客户端挂载 zreader 阅读器接管高亮、笔记、书签、进度、设置等交互
 - `/about/`：关于站点
-- `/sitemap/`：可浏览的网站地图（全部书籍与章节）
-- `/feedback/`：反馈建议
-- `/infringement/`：侵权投诉
-- `/api/books.json`、`/api/books/<bookId>.json`、`/api/books/<bookId>/chapters/<slug>.json`、`/api/sitemap.json`：构建时生成的书库/书籍/章节静态数据
-- `/robots.txt`、`/sitemap.xml`、`/resources.json`：构建时生成
+- `/feedback/`：反馈建议（通过站长邮箱联系）
+- `/infringement/`：侵权投诉（通过站长邮箱联系）
+- `/api/books.json`、`/api/books/<bookId>.json`、`/api/books/<bookId>/chapters/<slug>.json`：构建时生成的书库/书籍/章节静态数据
+- `/robots.txt`、`/sitemap.xml`、`/resources.json`：构建时生成；`/sitemap.xml` 供搜索引擎使用，页脚「网站地图」直接指向它

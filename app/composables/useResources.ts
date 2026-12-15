@@ -47,8 +47,7 @@ export interface ResourceConfig {
     }>
   }>
   contact: {
-    github: string
-    issues: string
+    email: string
   }
   pages: {
     library: {

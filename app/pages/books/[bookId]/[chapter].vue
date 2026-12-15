@@ -114,6 +114,10 @@ function handleThemeChange(mode: 'light' | 'dark') {
       <nav class="reader-fallback-nav" aria-label="阅读导航">
         <NuxtLink :to="bookHref">← {{ currentBook.title }}</NuxtLink>
         <span>{{ displayTitle }}</span>
+        <span class="reader-fallback-status" aria-hidden="true">
+          <span class="reader-spinner" />
+          正在加载阅读器
+        </span>
       </nav>
       <article class="prose reader-fallback-content">
         <h1>{{ displayTitle }}</h1>

@@ -6,7 +6,7 @@ export default defineEventHandler((event) => {
 
   const baseUrl = resources.site.url.replace(/\/$/, '')
   const defaultLastmod = resources.site.updatedAt
-  const staticPages = ['/about/', '/sitemap/', '/feedback/', '/infringement/']
+  const staticPages = ['/about/', '/feedback/', '/infringement/']
 
   const entries = [
     { loc: `${baseUrl}/`, lastmod: defaultLastmod },
