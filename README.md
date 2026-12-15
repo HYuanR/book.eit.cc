@@ -60,3 +60,11 @@ book.eit.cc/
 
 修改配置后提交推送，GitHub Actions 会自动重新生成并部署。
 `assets.version` 变化会给 CSS/JS/favicon 链接追加新的 `?v=` 参数，用于刷新浏览器缓存。
+
+## 主题切换
+
+- 全局状态：`app/composables/useTheme.ts` 中的 `useTheme()`，基于 Nuxt `useState('theme')`
+- 支持 `light` / `dark` 手动切换，并通过 `localStorage` 的 `book-theme` 持久化
+- 首次访问未手动选择时跟随系统 `prefers-color-scheme`
+- `app/plugins/theme.client.ts` 负责初始化与多标签页同步
+- 头部按钮调用 `toggleTheme()`；`useGlobalHead()` 会同步更新 `theme-color`

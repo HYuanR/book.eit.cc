@@ -1,6 +1,6 @@
 /* ===== 设计变量 ===== */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --bg: #ffffff;
   --surface: #f6f8fa;
@@ -22,8 +22,10 @@
     "Liberation Mono", monospace;
 }
 
+/* 无 JS 或尚未设置手动主题时，跟随系统深色偏好 */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
+    color-scheme: dark;
     --bg: #0d1117;
     --surface: #161b22;
     --surface-hover: #1f2630;
@@ -34,6 +36,24 @@
     --accent-hover: #79b8ff;
     --code-bg: #161b22;
   }
+}
+
+/* 用户手动切换的主题 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-hover: #1f2630;
+  --fg: #e6edf3;
+  --muted: #9198a1;
+  --border: #3d444d;
+  --accent: #4493f8;
+  --accent-hover: #79b8ff;
+  --code-bg: #161b22;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 /* ===== 基础重置 ===== */
@@ -143,6 +163,63 @@ main,
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.site-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  color: var(--accent);
+}
+
+.theme-icon {
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+.theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-icon-sun {
+    display: none;
+  }
+
+  :root:not([data-theme]) .theme-icon-moon {
+    display: block;
+  }
 }
 
 .site-nav ul {
@@ -417,6 +494,11 @@ p {
   .site-title,
   .site-nav a {
     min-height: 36px;
+  }
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
   }
 
   main {

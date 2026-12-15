@@ -59,10 +59,18 @@ export function assetUrl(path: string): string {
   return `${path}${separator}v=${encodeURIComponent(useResources().assets.version)}`
 }
 
+const THEME_INIT_SCRIPT =
+  '(function(){try{var k="book-theme";var s=localStorage.getItem(k);' +
+  'var t=(s==="light"||s==="dark")?s:(window.matchMedia&&' +
+  'window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");' +
+  'document.documentElement.dataset.theme=t;}catch(e){' +
+  'document.documentElement.dataset.theme="light";}})();'
+
 export function useGlobalHead() {
   const config = useResources()
+  const { theme } = useTheme()
 
-  useHead({
+  useHead(() => ({
     htmlAttrs: { lang: config.site.lang },
     link: [
       {
@@ -82,20 +90,20 @@ export function useGlobalHead() {
       },
       {
         name: 'theme-color',
-        content: config.theme.light,
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        name: 'theme-color',
-        content: config.theme.dark,
-        media: '(prefers-color-scheme: dark)',
+        content: theme.value === 'dark' ? config.theme.dark : config.theme.light,
       },
     ],
-    script: config.assets.scripts.map((script) => ({
-      src: assetUrl(script.src),
-      defer: script.defer ?? true,
-    })),
-  })
+    script: [
+      {
+        key: 'theme-init',
+        innerHTML: THEME_INIT_SCRIPT,
+      },
+      ...config.assets.scripts.map((script) => ({
+        src: assetUrl(script.src),
+        defer: script.defer ?? true,
+      })),
+    ],
+  }))
 }
 
 export function usePageSeo(input: {
