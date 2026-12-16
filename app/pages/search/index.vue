@@ -285,6 +285,19 @@ function snippetFor(entry: SearchEntry) {
   return entry.description || (entry.content ?? '').slice(0, 120)
 }
 
+function chapterSourceUrl(entry: SearchEntry) {
+  const resourceSite = bookList.value.find((book) => book.id === entry.bookId)?.resourceSite
+  const site = RESOURCE_SITES.find((item) => item.id === resourceSite?.id)
+    || RESOURCE_SITES.find((item) => item.baseUrl === resourceSite?.baseUrl)
+    || RESOURCE_SITES[0]
+  const base = (site?.contentBase || 'https://bres.eit.cc/content/books').replace(/\/+$/, '')
+  return `${base}/${encodeURIComponent(entry.bookId)}/${encodeURIComponent(entry.slug)}.md`
+}
+
+function chapterDisplayTitle(entry: SearchEntry) {
+  return entry.label ? `${entry.label} ${entry.title}` : entry.title
+}
+
 usePageSeo({
   title: '搜索',
   description: '搜索书站全部书籍与章节，支持模糊搜索、精确搜索、深度搜索，以及分类、作者、标签、年代、评分筛选。',
@@ -410,10 +423,16 @@ usePageSeo({
       <section v-if="visibleResults.length" class="search-results" aria-label="搜索结果">
         <article v-for="entry in visibleResults" :key="`${entry.bookId}-${entry.slug}`" class="search-result">
           <h2 class="search-result-title">
-            <a :href="`/books/${entry.bookId}/${entry.slug}/`">
+            <NuxtLink
+              :to="`/books/${entry.bookId}/${entry.slug}/`"
+              :data-source-url="chapterSourceUrl(entry)"
+              :data-chapter-title="chapterDisplayTitle(entry)"
+              :data-book-title="entry.bookTitle"
+              :data-book-href="`/books/${entry.bookId}/`"
+            >
               <span v-if="entry.label" class="chapter-list-label">{{ entry.label }}</span>
               <span v-html="highlight(entry.title)" />
-            </a>
+            </NuxtLink>
           </h2>
           <p class="search-result-meta">
             <NuxtLink :to="`/books/${entry.bookId}/`">{{ entry.bookTitle }}</NuxtLink>

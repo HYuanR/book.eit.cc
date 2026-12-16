@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BookManifest } from '~/composables/useBook'
+import { resolveChapterSourceUrl } from '~/utils/chapterContent'
 import { downloadRemoteFile } from '~/utils/download'
 
 const route = useRoute()
@@ -19,6 +20,9 @@ const currentBook = book.value
 const page = config.pages.book
 
 const chapterHref = (slug: string) => `/books/${currentBook.id}/${slug}/`
+const chapterSourceHref = (slug: string) => resolveChapterSourceUrl(currentBook, slug)
+const chapterTitle = (chapter: BookManifest['chapters'][number]) =>
+  chapter.label ? `${chapter.label} ${chapter.title}` : chapter.title
 const firstChapter = currentBook.chapters[0]
 const firstChapterHref = firstChapter ? chapterHref(firstChapter.slug) : null
 
@@ -168,9 +172,17 @@ async function downloadWholeBook() {
         <p class="book-detail-desc">{{ currentBook.description }}</p>
 
         <div class="book-detail-actions">
-          <a v-if="firstChapterHref" class="btn btn-primary" :href="firstChapterHref">
+          <NuxtLink
+            v-if="firstChapter && firstChapterHref"
+            class="btn btn-primary"
+            :to="firstChapterHref"
+            :data-source-url="chapterSourceHref(firstChapter.slug)"
+            :data-chapter-title="chapterTitle(firstChapter)"
+            :data-book-title="currentBook.title"
+            :data-book-href="`/books/${currentBook.id}/`"
+          >
             {{ page.startReading }}
-          </a>
+          </NuxtLink>
           <a
             v-if="downloadUrl"
             class="btn"
@@ -215,12 +227,18 @@ async function downloadWholeBook() {
           </summary>
           <ol class="chapter-list">
             <li v-for="chapter in visibleChapters(group)" :key="chapter.slug">
-              <a :href="chapterHref(chapter.slug)">
+              <NuxtLink
+                :to="chapterHref(chapter.slug)"
+                :data-source-url="chapterSourceHref(chapter.slug)"
+                :data-chapter-title="chapterTitle(chapter)"
+                :data-book-title="currentBook.title"
+                :data-book-href="`/books/${currentBook.id}/`"
+              >
                 <span class="chapter-list-title">
                   <span v-if="chapter.label" class="chapter-list-label">{{ chapter.label }}</span>
                   <span>{{ chapter.title }}</span>
                 </span>
-              </a>
+              </NuxtLink>
             </li>
           </ol>
 

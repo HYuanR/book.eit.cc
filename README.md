@@ -60,7 +60,9 @@ scripts/build.mjs              # 生成 dist/ 资源站产物
 
 - `bres.eit.cc` 构建后提供 `site.json`、`api/books.json`、`api/books/<id>.json`、`api/books/<id>/source.json`、`api/search-index.json`、`api/search-index-lite.json`、`downloads/<id>.txt`、`content/books/...`、`assets/images/books/...`。
 - 书站构建时由 `scripts/sync-resources.mjs --meta-only` 只同步站点配置、书籍目录和章节元数据到 `.resource-cache/`（不提交）；**章节正文不会进入书站仓库或构建产物**，章节页只预渲染标题、简介、面包屑等元信息。
-- 章节页 HTML 末尾内联极简引导脚本（`app/utils/chapterBoot.ts`），在 Nuxt/JSON/JS 模块加载完成之前就立即向 `bres.eit.cc/content/books/<bookId>/<slug>.md` 发起流式请求并直接把已到达正文渲染到页面，**加载多少就显示多少**；随后 Nuxt Vue 复用同一路流用 marked 渲染并显示进度，zreader 运行时并行预加载，就绪后无缝接管交互。章节链接使用普通页面导航以触发该引导脚本，不再等待 `_payload.json` 后才开始加载正文。静态产物不包含 `/api`、`/downloads`、封面目录、正文或 `resources.json`。
+- 章节页 HTML 末尾内联极简引导脚本（`app/utils/chapterBootCore.js` / `chapterBoot.ts`），在 Nuxt/JSON/JS 模块加载完成之前就立即向 `bres.eit.cc/content/books/<bookId>/<slug>.md` 发起流式请求并直接把已到达正文渲染到页面，**加载多少就显示多少**；随后 Nuxt Vue 复用同一路流用 marked 渲染并显示进度，zreader 运行时并行预加载，就绪后无缝接管交互。
+- 全站保持 **SPA** 导航：`app/plugins/chapter-links.client.ts` 在捕获阶段拦截章节链接点击，立即启动上述流式浮层并调用 Nuxt Router 切换路由，因此既有 SPA 体验又不等待 `_payload.json`/路由 JS 才显示正文；直开/刷新章节页由内联引导脚本处理。静态产物不包含 `/api`、`/downloads`、封面目录、正文或 `resources.json`。
+- 阅读器支持插图：章节 Markdown 可用 `![说明](images/xxx.webp)`，前端基于章节 Markdown 地址解析相对路径为 `bres.eit.cc` 绝对 URL，为图片添加懒加载与 zreader 点击放大标记；构建期与阅读器均支持显示。资源站封面与章节插图统一为 **WebP**。
 - 由于正文字符串不在预渲染 HTML 中，章节页的正文 SEO 会弱于纯静态模式（标题、描述、canonical、JSON-LD、sitemap 仍保留）；这是为了保证书站零正文、资源与展示彻底分离。
 - 运行时请求：章节正文、封面、全书下载、搜索索引均直接指向资源站；搜索页从各资源站的 `search-index-lite.json`（模糊/精确）或 `search-index.json`（深度）加载索引。
 - 多个资源站：在 `config/resource-sites.json` 的 `sites` 数组增加仓库/域名即可；每个资源站需遵循 `book-resource-site/v1` 契约（根目录 `site.json`，提供目录、清单、正文、封面、下载、搜索索引路径）。

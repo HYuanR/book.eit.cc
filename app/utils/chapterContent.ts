@@ -65,7 +65,7 @@ function hashString(input: string, length = 16) {
   return hex.slice(0, length)
 }
 
-function sanitizeHtml(html: string) {
+function sanitizeHtml(html: string, sourceUrl: string) {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   doc.querySelectorAll('script,style,iframe,object,embed,link,meta,form,input,button,textarea,select').forEach((el) => el.remove())
   doc.querySelectorAll('*').forEach((el) => {
@@ -78,6 +78,28 @@ function sanitizeHtml(html: string) {
         el.removeAttribute(attr.name)
       }
     }
+  })
+  // 章节插图：相对路径基于资源站 Markdown 地址解析，并标记为 zreader 可点击放大图片
+  doc.querySelectorAll('img').forEach((img) => {
+    const rawSrc = img.getAttribute('src') || ''
+    if (!rawSrc) return
+    if (!/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(rawSrc)) {
+      try {
+        img.setAttribute('src', new URL(rawSrc, sourceUrl).href)
+      } catch {
+        // 保持原地址
+      }
+    }
+    const parent = img.parentElement
+    const siblings = parent
+      ? Array.from(parent.childNodes).filter((node) => node !== img && !(node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()))
+      : []
+    const standalone = Boolean(parent && parent.tagName === 'P' && siblings.length === 0)
+    img.setAttribute('loading', 'lazy')
+    img.setAttribute('decoding', 'async')
+    img.setAttribute('data-zr-image', standalone ? 'block' : 'inline')
+    if (standalone) img.setAttribute('data-zr-zoom', '')
+    if (!img.getAttribute('alt')) img.setAttribute('alt', '插图')
   })
   return doc.body.innerHTML
 }
@@ -95,7 +117,7 @@ async function consumeBootStream(
   const { marked } = await import('marked')
   const render = async (markdown: string) => {
     const rawHtml = await marked.parse(markdown, { async: false, gfm: true, breaks: false })
-    return sanitizeHtml(String(rawHtml))
+    return sanitizeHtml(String(rawHtml), sourceUrl)
   }
 
   return new Promise<RuntimeChapterContent>((resolve, reject) => {
@@ -173,7 +195,7 @@ export async function fetchChapterContent(
   const { marked } = await markedPromise
   const render = async (markdown: string) => {
     const rawHtml = await marked.parse(markdown, { async: false, gfm: true, breaks: false })
-    return sanitizeHtml(String(rawHtml))
+    return sanitizeHtml(String(rawHtml), sourceUrl)
   }
 
   // 流式读取并渲染：网络数据到达多少就展示多少，不再等待完整正文下载和解析

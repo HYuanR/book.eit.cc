@@ -5,7 +5,11 @@ import { fetchChapterContent, resolveChapterSourceUrl } from '~/utils/chapterCon
 import { CHAPTER_EARLY_BOOT_SCRIPT } from '~/utils/chapterBoot'
 import { downloadRemoteFile } from '~/utils/download'
 
-definePageMeta({ layout: false })
+definePageMeta({
+  layout: false,
+  // 章节之间通过 SPA 切换时强制重建页面组件，确保路由参数与阅读器状态正确更新
+  key: (route) => route.fullPath,
+})
 
 const route = useRoute()
 const config = useResources()
@@ -108,6 +112,8 @@ function handleReaderFailed() {
 function closeEarlyReader() {
   if (typeof window === 'undefined') return
   const boot = window.__chapterBoot
+  // 旧章节卸载时不要关闭新章节已经启动的流式浮层
+  if (boot?.url && boot.url !== chapterSourceUrl) return
   const overlay = document.getElementById('chapter-early-reader')
   const scrollTop = overlay instanceof HTMLElement ? overlay.scrollTop : 0
   if (overlay) overlay.remove()
