@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import type { BookSummary } from '~/composables/useBook'
 import type { SearchEntry, SearchMode } from '~/utils/searchEngine'
-import { RESOURCE_SITES } from '~/composables/useResources'
 import { loadSearchShards, SearchEngine } from '~/utils/searchEngine'
+
+interface SearchMeta {
+  total: number
+  categories: string[]
+  authors: string[]
+  tags: string[]
+  years: string[]
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -14,8 +20,14 @@ const searchModes: Array<{ value: SearchMode; label: string; hint: string }> = [
   { value: 'deep', label: '深度搜索', hint: '扫描标题、简介、精选内容与全文（预留评论检索）' },
 ]
 
-const { data: books } = await useFetch<BookSummary[]>('/api/books.json')
-const bookList = computed(() => books.value ?? [])
+const { data: searchMeta } = await useFetch<SearchMeta>('/api/search-meta.json')
+const meta = computed<SearchMeta>(() => searchMeta.value ?? {
+  total: 0,
+  categories: [],
+  authors: [],
+  tags: [],
+  years: [],
+})
 
 const initialMode = String(route.query.mode ?? 'fuzzy')
 const query = ref(String(route.query.q ?? ''))
@@ -186,7 +198,7 @@ onBeforeUnmount(() => {
 })
 
 const categories = computed(() =>
-  [...new Set(bookList.value.map((b) => b.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
+  [...new Set(meta.value.categories.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
 )
 function splitAuthors(author: string) {
   const result: string[] = []
@@ -207,14 +219,14 @@ function splitAuthors(author: string) {
 }
 
 const authors = computed(() =>
-  [...new Set(bookList.value.flatMap((b) => splitAuthors(b.author)))]
+  [...new Set(meta.value.authors.flatMap((author) => splitAuthors(author)))]
     .sort((a, b) => a.localeCompare(b, 'zh-CN')),
 )
 const tags = computed(() =>
-  [...new Set(bookList.value.flatMap((b) => b.tags ?? []))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
+  [...new Set(meta.value.tags)].sort((a, b) => a.localeCompare(b, 'zh-CN')),
 )
 const years = computed(() =>
-  [...new Set(bookList.value.map((b) => b.year).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
+  [...new Set(meta.value.years.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
 )
 const minRatingOptions = [4.5, 4.7, 4.8, 4.9]
 
@@ -280,19 +292,6 @@ function snippetFor(entry: SearchEntry) {
     if (featured) return featured
   }
   return entry.description || (entry.content ?? '').slice(0, 120)
-}
-
-function chapterSourceUrl(entry: SearchEntry) {
-  const resourceSite = bookList.value.find((book) => book.id === entry.bookId)?.resourceSite
-  const site = RESOURCE_SITES.find((item) => item.id === resourceSite?.id)
-    || RESOURCE_SITES.find((item) => item.baseUrl === resourceSite?.baseUrl)
-    || RESOURCE_SITES[0]
-  const base = (site?.contentBase || 'https://bres.eit.cc/content/books').replace(/\/+$/, '')
-  return `${base}/${encodeURIComponent(entry.bookId)}/${encodeURIComponent(entry.slug)}.md`
-}
-
-function chapterDisplayTitle(entry: SearchEntry) {
-  return entry.label ? `${entry.label} ${entry.title}` : entry.title
 }
 
 function chapterLink(entry: SearchEntry) {

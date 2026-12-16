@@ -1,19 +1,28 @@
 <script setup lang="ts">
 import type { BookSummary } from '~/composables/useBook'
 
+definePageMeta({
+  key: (route) => route.fullPath,
+})
+
+interface TagResponse {
+  tag: string
+  total: number
+  books: BookSummary[]
+}
+
+const PAGE_SIZE = 24
 const route = useRoute()
 const tag = decodeURIComponent(String(route.params.tag))
 
-const { data: books } = await useFetch<BookSummary[]>('/api/books.json')
-const allBooks = computed(() =>
-  (books.value ?? []).filter((book) => (book.tags ?? []).includes(tag)),
-)
-
-if (!allBooks.value.length) {
+const { data } = await useFetch<TagResponse>(`/api/tags/${encodeURIComponent(tag)}.json`)
+if (!data.value) {
   throw createError({ statusCode: 404, statusMessage: 'Tag Not Found', fatal: true })
 }
+const allBooks = computed(() => data.value?.books ?? [])
 
 const keyword = ref('')
+const currentPage = ref(1)
 const filteredBooks = computed(() => {
   const query = keyword.value.trim().toLowerCase()
   if (!query) return allBooks.value
@@ -23,6 +32,17 @@ const filteredBooks = computed(() => {
       .toLowerCase()
       .includes(query),
   )
+})
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredBooks.value.length / PAGE_SIZE)))
+const visibleBooks = computed(() =>
+  filteredBooks.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE),
+)
+
+watch([keyword, () => data.value?.tag], () => {
+  currentPage.value = 1
+})
+watch(totalPages, (total) => {
+  if (currentPage.value > total) currentPage.value = total
 })
 
 usePageSeo({
@@ -44,7 +64,9 @@ usePageSeo({
       </nav>
       <p class="eyebrow">标签</p>
       <h1>{{ tag }}</h1>
-      <p class="browse-lead">共 {{ allBooks.length }} 部书籍</p>
+      <p class="browse-lead">
+        共 {{ data.total }} 部书籍<span v-if="keyword.trim()"> · 找到 {{ filteredBooks.length }} 部</span>
+      </p>
     </header>
 
     <div class="browse-tools">
@@ -67,9 +89,15 @@ usePageSeo({
       </NuxtLink>
     </div>
 
-    <section v-if="filteredBooks.length" class="book-grid" aria-label="标签书籍">
-      <BookCard v-for="book in filteredBooks" :key="book.id" :book="book" />
+    <section v-if="visibleBooks.length" class="book-grid" aria-label="标签书籍">
+      <BookCard v-for="book in visibleBooks" :key="book.id" :book="book" />
     </section>
     <p v-else class="empty-state browse-empty">没有找到匹配的书籍。</p>
+
+    <PaginationNav
+      :current-page="currentPage"
+      :total-pages="totalPages"
+      @change="currentPage = $event"
+    />
   </div>
 </template>

@@ -1,19 +1,12 @@
 <script setup lang="ts">
-import type { BookSummary } from '~/composables/useBook'
+interface CategoryInfo {
+  name: string
+  count: number
+  preview: string[]
+}
 
-const { data: books } = await useFetch<BookSummary[]>('/api/books.json')
-
-const categories = computed(() => {
-  const map = new Map<string, { name: string; count: number; books: BookSummary[] }>()
-  for (const book of books.value ?? []) {
-    const name = book.category || '未分类'
-    const item = map.get(name) ?? { name, count: 0, books: [] }
-    item.count += 1
-    item.books.push(book)
-    map.set(name, item)
-  }
-  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
-})
+const { data } = await useFetch<CategoryInfo[]>('/api/categories.json')
+const categories = computed(() => data.value ?? [])
 
 usePageSeo({
   title: '书籍分类',
@@ -45,7 +38,9 @@ usePageSeo({
       >
         <span class="browse-card-title">{{ item.name }}</span>
         <span class="browse-card-count">{{ item.count }} 部书籍</span>
-        <span class="browse-card-books">{{ item.books.map((book) => book.title).join(' · ') }}</span>
+        <span class="browse-card-books">
+          {{ item.preview.join(' · ') }}<template v-if="item.count > item.preview.length"> 等</template>
+        </span>
       </NuxtLink>
     </div>
   </div>

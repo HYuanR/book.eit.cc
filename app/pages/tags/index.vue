@@ -1,20 +1,11 @@
 <script setup lang="ts">
-import type { BookSummary } from '~/composables/useBook'
+interface TagInfo {
+  name: string
+  count: number
+}
 
-const { data: books } = await useFetch<BookSummary[]>('/api/books.json')
-
-const tags = computed(() => {
-  const map = new Map<string, { name: string; count: number; books: BookSummary[] }>()
-  for (const book of books.value ?? []) {
-    for (const tag of book.tags ?? []) {
-      const item = map.get(tag) ?? { name: tag, count: 0, books: [] }
-      item.count += 1
-      item.books.push(book)
-      map.set(tag, item)
-    }
-  }
-  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
-})
+const { data } = await useFetch<TagInfo[]>('/api/tags.json')
+const tags = computed(() => data.value ?? [])
 
 usePageSeo({
   title: '书籍标签',

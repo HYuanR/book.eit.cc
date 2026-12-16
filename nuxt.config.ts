@@ -32,6 +32,12 @@ const browseRoutes = [
   ...tags.map((tag) => `/tags/${encodeURIComponent(tag)}/`),
 ]
 
+const BOOKS_PER_PAGE = 24
+const libraryPageRoutes = Array.from(
+  { length: Math.max(0, Math.ceil(books.length / BOOKS_PER_PAGE) - 1) },
+  (_, index) => `/page/${index + 2}/`,
+)
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-16',
   devtools: { enabled: false },
@@ -58,6 +64,7 @@ export default defineNuxtConfig({
     prerender: {
       routes: [
         '/',
+        ...libraryPageRoutes,
         '/about/',
         '/feedback/',
         '/infringement/',

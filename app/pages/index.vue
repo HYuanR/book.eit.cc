@@ -1,27 +1,22 @@
 <script setup lang="ts">
 import type { BookSummary } from '~/composables/useBook'
 
+interface LibraryPageData {
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+  books: BookSummary[]
+}
+
 const config = useResources()
 const page = config.pages.library
 
-const { data: books } = await useFetch<BookSummary[]>('/api/books.json')
-const bookList = computed(() => books.value ?? [])
-const query = ref('')
-
-const filteredBooks = computed(() => {
-  const keyword = query.value.trim().toLowerCase()
-  if (!keyword) return bookList.value
-
-  return bookList.value.filter((book) => {
-    const haystack = [
-      book.title,
-      book.author,
-      book.description,
-      ...(book.tags ?? []),
-    ].join(' ').toLowerCase()
-    return haystack.includes(keyword)
-  })
-})
+const { data } = await useFetch<LibraryPageData>('/api/books-page/1.json')
+if (!data.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Library Not Found', fatal: true })
+}
+const library = data.value
 
 const { url } = usePageSeo({
   title: page.title,
@@ -41,7 +36,8 @@ useHead({
         url,
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: bookList.value.map((book, index) => ({
+          numberOfItems: library.total,
+          itemListElement: library.books.map((book, index) => ({
             '@type': 'ListItem',
             position: index + 1,
             name: book.title,
@@ -55,52 +51,10 @@ useHead({
 </script>
 
 <template>
-  <div class="library-page">
-    <section class="library-hero">
-      <p class="eyebrow">{{ config.site.name }} · 书库</p>
-      <h1>{{ page.heading }}</h1>
-      <p class="library-intro">{{ page.description }}</p>
-    </section>
-
-    <section class="library-toolbar" aria-label="书库筛选">
-      <div class="search-field">
-        <svg
-          class="search-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.2-3.2" />
-        </svg>
-        <label class="visually-hidden" for="book-search">搜索书籍</label>
-        <input
-          id="book-search"
-          v-model="query"
-          class="search-input"
-          type="search"
-          :placeholder="page.searchPlaceholder"
-          autocomplete="off"
-        >
-      </div>
-      <div class="library-toolbar-right">
-        <p class="library-count">
-          共 {{ bookList.length }} 部书籍<span v-if="query.trim()"> · 找到 {{ filteredBooks.length }} 部</span>
-        </p>
-        <NuxtLink class="library-advanced-link" :to="query.trim() ? { path: '/search/', query: { q: query.trim() } } : '/search/'">
-          高级搜索 →
-        </NuxtLink>
-      </div>
-    </section>
-
-    <section v-if="filteredBooks.length" class="book-grid" aria-label="书籍列表">
-      <BookCard v-for="book in filteredBooks" :key="book.id" :book="book" />
-    </section>
-
-    <p v-else class="empty-state library-empty">{{ page.empty }}</p>
-  </div>
+  <LibraryBrowser
+    :books="library.books"
+    :total="library.total"
+    :current-page="library.page"
+    :total-pages="library.totalPages"
+  />
 </template>

@@ -20,8 +20,15 @@ export default defineEventHandler((event) => {
     '/tags/',
   ]
 
+  const totalLibraryPages = Math.max(1, Math.ceil(books.length / 24))
+  const libraryPageEntries = Array.from(
+    { length: Math.max(0, totalLibraryPages - 1) },
+    (_, index) => ({ loc: `${baseUrl}/page/${index + 2}/`, lastmod: defaultLastmod }),
+  )
+
   const entries = [
     { loc: `${baseUrl}/`, lastmod: defaultLastmod },
+    ...libraryPageEntries,
     ...books.flatMap((book) => {
       const bookLastmod = book.updatedAt || defaultLastmod
       return [
