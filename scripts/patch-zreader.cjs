@@ -311,8 +311,13 @@ function patchFile(relativePath) {
   if (!fs.existsSync(file)) return
   const orig = file + '.orig'
   if (!fs.existsSync(orig)) fs.copyFileSync(file, orig)
-  let source = fs.readFileSync(orig, 'utf8')
-  const out = MARKER + '\n' + localize(source)
+  const source = fs.readFileSync(orig, 'utf8')
+  let out = MARKER + '\n' + localize(source)
+  if (relativePath === 'node_modules/zreader/dist/react/index.js') {
+    // 浏览器不支持 CSS Custom Highlight API 时 zreader 每次进入章节都会弹提示，这里移除重复打扰。
+    // 高亮数据仍会正常保存并在「目录 → 高亮」中列出。
+    out = out.replace(/\s*toast\.info\("当前浏览器无法绘制高亮",\s*\{[^}]*\}\);?/g, '')
+  }
   fs.writeFileSync(file, out, 'utf8')
   console.log('[patch-zreader] localized', relativePath)
 }
