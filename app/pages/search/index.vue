@@ -29,18 +29,23 @@ const meta = computed<SearchMeta>(() => searchMeta.value ?? {
   years: [],
 })
 
-const initialMode = String(route.query.mode ?? 'fuzzy')
-const query = ref(String(route.query.q ?? ''))
+const initialParams = import.meta.client ? new URLSearchParams(window.location.search) : null
+const readInitial = (key: string, fallback = '') => (
+  initialParams?.get(key)
+  ?? String((route.query as Record<string, unknown>)[key] ?? fallback)
+)
+const initialMode = readInitial('mode', 'fuzzy')
+const query = ref(readInitial('q'))
 const mode = ref<SearchMode>(
   initialMode === 'exact' || initialMode === 'deep' ? initialMode : 'fuzzy',
 )
 const filters = reactive({
-  category: String(route.query.category ?? ''),
-  author: String(route.query.author ?? ''),
-  tag: String(route.query.tag ?? ''),
-  year: String(route.query.year ?? ''),
-  minRating: Number(route.query.minRating ?? 0),
-  language: String(route.query.language ?? ''),
+  category: readInitial('category'),
+  author: readInitial('author'),
+  tag: readInitial('tag'),
+  year: readInitial('year'),
+  minRating: Number(readInitial('minRating', '0') || 0),
+  language: readInitial('language'),
 })
 
 const { begin: beginLoading, end: endLoading } = useTopLoading()
@@ -177,51 +182,15 @@ function retrySearch() {
   runSearch()
 }
 
-let skipNextWatch = false
-
-function restoreFromQuery(source: Record<string, unknown> | URLSearchParams) {
-  const get = (key: string) => source instanceof URLSearchParams ? source.get(key) : (typeof source[key] === 'string' ? source[key] as string : '')
-  const keyword = get('q').trim()
-  if (!keyword || query.value.trim()) return false
-  skipNextWatch = true
-  query.value = keyword
-  const urlMode = get('mode')
-  if (urlMode === 'exact' || urlMode === 'deep' || urlMode === 'fuzzy') mode.value = urlMode
-  filters.category = get('category') || filters.category
-  filters.author = get('author') || filters.author
-  filters.tag = get('tag') || filters.tag
-  filters.year = get('year') || filters.year
-  filters.minRating = Number(get('minRating') || filters.minRating)
-  filters.language = get('language') || filters.language
-  return true
-}
-
-watch(
-  () => route.query,
-  (queryParams) => {
-    if (restoreFromQuery(queryParams)) runSearch()
-  },
-  { immediate: true, deep: true },
-)
-
 watch(
   [query, mode, () => ({ ...filters })],
   () => {
-    if (skipNextWatch) {
-      skipNextWatch = false
-      return
-    }
+    if (!import.meta.client) return
     scheduleSearch()
     scheduleUrlSync()
   },
-  { deep: true },
+  { deep: true, immediate: true },
 )
-
-onMounted(() => {
-  // 静态页直达 ?q= 时，从实际地址栏恢复查询条件与筛选状态
-  restoreFromQuery(new URLSearchParams(window.location.search))
-  if (query.value.trim()) runSearch()
-})
 
 onBeforeUnmount(() => {
   if (debounceTimer) clearTimeout(debounceTimer)
