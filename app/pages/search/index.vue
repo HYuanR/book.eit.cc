@@ -5,6 +5,7 @@ import { RESOURCE_SITES } from '~/composables/useResources'
 import { loadSearchShards, SearchEngine } from '~/utils/searchEngine'
 
 const route = useRoute()
+const router = useRouter()
 const config = useResources()
 
 const searchModes: Array<{ value: SearchMode; label: string; hint: string }> = [
@@ -270,6 +271,26 @@ function chapterLink(entry: SearchEntry) {
   return keyword ? `${base}?q=${encodeURIComponent(keyword)}` : base
 }
 
+function openResult(entry: SearchEntry, event: MouseEvent) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return
+  }
+  const target = event.target as Element | null
+  if (target?.closest('a, button, input, select, textarea')) return
+  const selection = window.getSelection?.()
+  if (selection && selection.toString().trim()) return
+  const starter = (window as unknown as {
+    __startChapterBoot?: (options: { url: string; title: string; bookTitle: string; bookHref: string }) => void
+  }).__startChapterBoot
+  starter?.({
+    url: chapterSourceUrl(entry),
+    title: chapterDisplayTitle(entry),
+    bookTitle: entry.bookTitle,
+    bookHref: `/books/${entry.bookId}/`,
+  })
+  router.push(chapterLink(entry))
+}
+
 usePageSeo({
   title: '搜索',
   description: '搜索书站全部书籍与章节，支持模糊搜索、精确搜索、深度搜索，以及分类、作者、标签、年代、评分筛选。',
@@ -396,7 +417,12 @@ usePageSeo({
       </p>
 
       <section v-if="visibleResults.length" class="search-results" aria-label="搜索结果">
-        <article v-for="entry in visibleResults" :key="`${entry.bookId}-${entry.slug}`" class="search-result">
+        <article
+          v-for="entry in visibleResults"
+          :key="`${entry.bookId}-${entry.slug}`"
+          class="search-result"
+          @click="openResult(entry, $event)"
+        >
           <h2 class="search-result-title">
             <NuxtLink
               :to="chapterLink(entry)"
