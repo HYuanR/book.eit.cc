@@ -179,6 +179,31 @@ function retrySearch() {
 
 let skipNextWatch = false
 
+function restoreFromQuery(source: Record<string, unknown> | URLSearchParams) {
+  const get = (key: string) => source instanceof URLSearchParams ? source.get(key) : (typeof source[key] === 'string' ? source[key] as string : '')
+  const keyword = get('q').trim()
+  if (!keyword || query.value.trim()) return false
+  skipNextWatch = true
+  query.value = keyword
+  const urlMode = get('mode')
+  if (urlMode === 'exact' || urlMode === 'deep' || urlMode === 'fuzzy') mode.value = urlMode
+  filters.category = get('category') || filters.category
+  filters.author = get('author') || filters.author
+  filters.tag = get('tag') || filters.tag
+  filters.year = get('year') || filters.year
+  filters.minRating = Number(get('minRating') || filters.minRating)
+  filters.language = get('language') || filters.language
+  return true
+}
+
+watch(
+  () => route.query,
+  (queryParams) => {
+    if (restoreFromQuery(queryParams)) runSearch()
+  },
+  { immediate: true, deep: true },
+)
+
 watch(
   [query, mode, () => ({ ...filters })],
   () => {
@@ -194,19 +219,7 @@ watch(
 
 onMounted(() => {
   // 静态页直达 ?q= 时，从实际地址栏恢复查询条件与筛选状态
-  const params = new URLSearchParams(window.location.search)
-  if (!query.value.trim() && params.get('q')) {
-    skipNextWatch = true
-    query.value = params.get('q') || ''
-    const urlMode = params.get('mode')
-    if (urlMode === 'exact' || urlMode === 'deep' || urlMode === 'fuzzy') mode.value = urlMode
-    filters.category = params.get('category') || filters.category
-    filters.author = params.get('author') || filters.author
-    filters.tag = params.get('tag') || filters.tag
-    filters.year = params.get('year') || filters.year
-    filters.minRating = Number(params.get('minRating') || filters.minRating)
-    filters.language = params.get('language') || filters.language
-  }
+  restoreFromQuery(new URLSearchParams(window.location.search))
   if (query.value.trim()) runSearch()
 })
 
