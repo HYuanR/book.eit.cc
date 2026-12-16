@@ -153,8 +153,12 @@ function scheduleSearch() {
 let urlSyncTimer: ReturnType<typeof setTimeout> | null = null
 
 function syncUrlQuery() {
-  const next: Record<string, string> = {}
   const keyword = query.value.trim()
+  if (!keyword && import.meta.client) {
+    // 初始水合阶段 URL 里已有 q 时，等待恢复逻辑读取，不能先把它清掉
+    if (new URLSearchParams(window.location.search).get('q')) return
+  }
+  const next: Record<string, string> = {}
   if (keyword) next.q = keyword
   if (mode.value !== 'fuzzy') next.mode = mode.value
   if (filters.category) next.category = filters.category
