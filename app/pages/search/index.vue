@@ -133,6 +133,34 @@ function scheduleSearch() {
   }, 180)
 }
 
+let urlSyncTimer: ReturnType<typeof setTimeout> | null = null
+
+function syncUrlQuery() {
+  const next: Record<string, string> = {}
+  const keyword = query.value.trim()
+  if (keyword) next.q = keyword
+  if (mode.value !== 'fuzzy') next.mode = mode.value
+  if (filters.category) next.category = filters.category
+  if (filters.author) next.author = filters.author
+  if (filters.tag) next.tag = filters.tag
+  if (filters.year) next.year = filters.year
+  if (filters.minRating) next.minRating = String(filters.minRating)
+  if (filters.language) next.language = filters.language
+  const currentKeys = Object.keys(route.query)
+  const same = Object.keys(next).length === currentKeys.length
+    && Object.entries(next).every(([key, value]) => String(route.query[key] ?? '') === value)
+  if (same) return
+  router.replace({ path: route.path, query: next, hash: route.hash })
+}
+
+function scheduleUrlSync() {
+  if (urlSyncTimer) clearTimeout(urlSyncTimer)
+  urlSyncTimer = setTimeout(() => {
+    urlSyncTimer = null
+    syncUrlQuery()
+  }, 260)
+}
+
 function retrySearch() {
   runSearch()
 }
@@ -141,6 +169,7 @@ watch(
   [query, mode, () => ({ ...filters })],
   () => {
     scheduleSearch()
+    scheduleUrlSync()
   },
   { deep: true },
 )
@@ -151,6 +180,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (debounceTimer) clearTimeout(debounceTimer)
+  if (urlSyncTimer) clearTimeout(urlSyncTimer)
   searchEngine?.cancel()
   endLoading('search')
 })
@@ -272,23 +302,15 @@ function chapterLink(entry: SearchEntry) {
 }
 
 function openResult(entry: SearchEntry, event: MouseEvent) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+  if (event.defaultPrevented || event.button !== 0) {
     return
   }
   const target = event.target as Element | null
   if (target?.closest('a, button, input, select, textarea')) return
   const selection = window.getSelection?.()
   if (selection && selection.toString().trim()) return
-  const starter = (window as unknown as {
-    __startChapterBoot?: (options: { url: string; title: string; bookTitle: string; bookHref: string }) => void
-  }).__startChapterBoot
-  starter?.({
-    url: chapterSourceUrl(entry),
-    title: chapterDisplayTitle(entry),
-    bookTitle: entry.bookTitle,
-    bookHref: `/books/${entry.bookId}/`,
-  })
-  router.push(chapterLink(entry))
+  // 在新标签页打开章节，当前搜索页保持查询条件、结果和滚动位置不变
+  window.open(chapterLink(entry), '_blank', 'noopener,noreferrer')
 }
 
 usePageSeo({
@@ -424,19 +446,17 @@ usePageSeo({
           @click="openResult(entry, $event)"
         >
           <h2 class="search-result-title">
-            <NuxtLink
-              :to="chapterLink(entry)"
-              :data-source-url="chapterSourceUrl(entry)"
-              :data-chapter-title="chapterDisplayTitle(entry)"
-              :data-book-title="entry.bookTitle"
-              :data-book-href="`/books/${entry.bookId}/`"
+            <a
+              :href="chapterLink(entry)"
+              target="_blank"
+              rel="noopener noreferrer"
             >
               <span v-if="entry.label" class="chapter-list-label">{{ entry.label }}</span>
               <span v-html="highlight(entry.title)" />
-            </NuxtLink>
+            </a>
           </h2>
           <p class="search-result-meta">
-            <NuxtLink :to="`/books/${entry.bookId}/`">{{ entry.bookTitle }}</NuxtLink>
+            <a :href="`/books/${entry.bookId}/`" target="_blank" rel="noopener noreferrer">{{ entry.bookTitle }}</a>
             <span>·</span>
             <span>{{ entry.author }}</span>
             <span v-if="entry.category">·</span>
