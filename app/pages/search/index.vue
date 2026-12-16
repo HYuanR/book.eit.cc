@@ -177,9 +177,15 @@ function retrySearch() {
   runSearch()
 }
 
+let skipNextWatch = false
+
 watch(
   [query, mode, () => ({ ...filters })],
   () => {
+    if (skipNextWatch) {
+      skipNextWatch = false
+      return
+    }
     scheduleSearch()
     scheduleUrlSync()
   },
@@ -187,6 +193,20 @@ watch(
 )
 
 onMounted(() => {
+  // 静态页直达 ?q= 时，从实际地址栏恢复查询条件与筛选状态
+  const params = new URLSearchParams(window.location.search)
+  if (!query.value.trim() && params.get('q')) {
+    skipNextWatch = true
+    query.value = params.get('q') || ''
+    const urlMode = params.get('mode')
+    if (urlMode === 'exact' || urlMode === 'deep' || urlMode === 'fuzzy') mode.value = urlMode
+    filters.category = params.get('category') || filters.category
+    filters.author = params.get('author') || filters.author
+    filters.tag = params.get('tag') || filters.tag
+    filters.year = params.get('year') || filters.year
+    filters.minRating = Number(params.get('minRating') || filters.minRating)
+    filters.language = params.get('language') || filters.language
+  }
   if (query.value.trim()) runSearch()
 })
 
