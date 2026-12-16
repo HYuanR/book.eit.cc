@@ -8,6 +8,15 @@ export interface RuntimeChapterContent {
   sourceUrl: string
 }
 
+export interface ChapterStreamInfo {
+  loaded: number
+  total: number | null
+}
+
+export interface FetchChapterOptions {
+  onPartial?: (html: string, info: ChapterStreamInfo) => void
+}
+
 export function resolveChapterSourceUrl(book: Pick<BookManifest, 'id' | 'resourceSite'>, slug: string) {
   const site = RESOURCE_SITES.find((item) => item.id === book.resourceSite?.id)
     || RESOURCE_SITES.find((item) => item.baseUrl === book.resourceSite?.baseUrl)
@@ -54,18 +63,70 @@ function sanitizeHtml(html: string) {
   return doc.body.innerHTML
 }
 
-export async function fetchChapterContent(book: Pick<BookManifest, 'id' | 'resourceSite'>, slug: string): Promise<RuntimeChapterContent> {
+export async function fetchChapterContent(
+  book: Pick<BookManifest, 'id' | 'resourceSite'>,
+  slug: string,
+  options: FetchChapterOptions = {},
+): Promise<RuntimeChapterContent> {
   const sourceUrl = resolveChapterSourceUrl(book, slug)
+  const markedPromise = import('marked')
   const response = await fetch(sourceUrl, {
     headers: { Accept: 'text/markdown,text/plain,*/*' },
   })
   if (!response.ok) {
     throw new Error(`章节正文请求失败：HTTP ${response.status}`)
   }
-  const markdown = await response.text()
-  const { marked } = await import('marked')
-  const rawHtml = await marked.parse(markdown, { async: false, gfm: true, breaks: false })
-  const html = sanitizeHtml(String(rawHtml))
+
+  const totalHeader = Number(response.headers.get('content-length') || 0)
+  const total = Number.isFinite(totalHeader) && totalHeader > 0 ? totalHeader : null
+  const { marked } = await markedPromise
+  const render = async (markdown: string) => {
+    const rawHtml = await marked.parse(markdown, { async: false, gfm: true, breaks: false })
+    return sanitizeHtml(String(rawHtml))
+  }
+
+  // 流式读取并渲染：网络数据到达多少就展示多少，不再等待完整正文下载和解析
+  if (!response.body) {
+    const markdown = await response.text()
+    const html = await render(markdown)
+    options.onPartial?.(html, { loaded: markdown.length, total: total ?? markdown.length })
+    return { html, toc: [], contentHash: hashString(html), sourceUrl }
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder('utf-8')
+  let markdown = ''
+  let loaded = 0
+  let lastRenderedPos = 0
+  let lastRenderAt = 0
+  const minRenderInterval = 80
+
+  const emitPartial = async (text: string, force = false) => {
+    const now = performance.now()
+    if (!force && lastRenderAt > 0 && now - lastRenderAt < minRenderInterval) return
+    lastRenderAt = now
+    const html = await render(text)
+    options.onPartial?.(html, { loaded, total })
+  }
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (value) {
+      loaded += value.byteLength
+      markdown += decoder.decode(value, { stream: true })
+      // 只在完整行边界切分，避免把 Markdown 语法（例如强调符号）截断
+      const cut = markdown.lastIndexOf('\n') + 1
+      if (cut > lastRenderedPos) {
+        lastRenderedPos = cut
+        await emitPartial(markdown.slice(0, cut))
+      }
+    }
+    if (done) break
+  }
+
+  markdown += decoder.decode()
+  const html = await render(markdown)
+  options.onPartial?.(html, { loaded, total: total ?? loaded })
   return {
     html,
     // TOC 由 zreader 渲染后根据标题自动生成，无需在构建阶段预置正文结构

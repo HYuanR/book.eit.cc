@@ -68,6 +68,8 @@ useHead({
 })
 
 const chapterContent = ref<RuntimeChapterContent | null>(null)
+const partialHtml = ref('')
+const contentProgress = ref<{ loaded: number; total: number | null }>({ loaded: 0, total: null })
 const contentLoading = ref(true)
 const contentError = ref(false)
 const readerReady = ref(false)
@@ -78,6 +80,12 @@ const { begin: beginLoading, end: endLoading } = useTopLoading()
 let copyTimer: ReturnType<typeof setTimeout> | null = null
 
 const downloadUrl = computed(() => currentBook.downloadUrl || '')
+const contentProgressLabel = computed(() => {
+  const { loaded, total } = contentProgress.value
+  if (loaded <= 0) return ''
+  if (total && total > 0) return `${Math.min(100, Math.round((loaded / total) * 100))}%`
+  return `${Math.max(1, Math.ceil(loaded / 1024))} KB`
+})
 
 function handleReaderFailed() {
   readerFailed.value = true
@@ -89,11 +97,19 @@ async function loadChapterContent() {
   readerReady.value = false
   readerFailed.value = false
   chapterContent.value = null
+  partialHtml.value = ''
+  contentProgress.value = { loaded: 0, total: null }
   readerKey.value += 1
   beginLoading('reader')
   try {
-    // 正文不进入书站构建产物，打开章节时实时向资源站请求 Markdown 并渲染
-    chapterContent.value = await fetchChapterContent(currentBook, currentChapter.slug)
+    // 正文不进入书站构建产物，打开章节时流式向资源站请求 Markdown 并逐块渲染
+    chapterContent.value = await fetchChapterContent(currentBook, currentChapter.slug, {
+      onPartial: (html, info) => {
+        if (readerReady.value) return
+        partialHtml.value = html
+        contentProgress.value = info
+      },
+    })
   } catch (error) {
     console.error('[Chapter] 章节正文加载失败', error)
     contentError.value = true
@@ -113,6 +129,12 @@ async function downloadWholeBook() {
 }
 
 onMounted(() => {
+  // 阅读器运行时与正文流式请求并行加载，正文一到就先显示
+  void Promise.allSettled([
+    import('zreader/styles.css'),
+    import('react-dom/client'),
+    import('zreader/react'),
+  ])
   loadChapterContent()
 })
 
@@ -194,7 +216,7 @@ onBeforeUnmount(() => {
           正文加载失败
         </span>
         <span v-else-if="contentLoading" class="reader-fallback-status" aria-hidden="true">
-          正在加载正文…
+          正在加载正文…<template v-if="contentProgressLabel"> {{ contentProgressLabel }}</template>
         </span>
         <span v-else class="reader-fallback-status" aria-hidden="true">
           正在加载阅读器…
@@ -206,7 +228,8 @@ onBeforeUnmount(() => {
           无法从资源站加载本章正文，请检查网络后重试。
           <button type="button" class="btn" @click="retryLoad">重试</button>
         </p>
-        <p v-else class="reader-fallback-loading">
+        <div v-if="partialHtml" class="reader-partial-content" v-html="partialHtml" />
+        <p v-else-if="!contentError && !readerFailed" class="reader-fallback-loading">
           正在从资源站加载本章内容…
         </p>
       </article>

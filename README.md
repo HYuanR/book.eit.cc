@@ -59,7 +59,7 @@ scripts/build.mjs              # 生成 dist/ 资源站产物
 ```
 
 - `bres.eit.cc` 构建后提供 `site.json`、`api/books.json`、`api/books/<id>.json`、`api/books/<id>/source.json`、`api/search-index.json`、`api/search-index-lite.json`、`downloads/<id>.txt`、`content/books/...`、`assets/images/books/...`。
-- 书站构建时由 `scripts/sync-resources.mjs --meta-only` 只同步站点配置、书籍目录和章节元数据到 `.resource-cache/`（不提交）；**章节正文不会进入书站仓库或构建产物**，章节页只预渲染标题、简介、面包屑等元信息，正文在打开章节时由浏览器向 `bres.eit.cc/content/books/<bookId>/<slug>.md` 实时请求并用 marked 渲染后交给 zreader。静态产物不包含 `/api`、`/downloads`、封面目录、正文或 `resources.json`。
+- 书站构建时由 `scripts/sync-resources.mjs --meta-only` 只同步站点配置、书籍目录和章节元数据到 `.resource-cache/`（不提交）；**章节正文不会进入书站仓库或构建产物**，章节页只预渲染标题、简介、面包屑等元信息，正文在打开章节时由浏览器向 `bres.eit.cc/content/books/<bookId>/<slug>.md` 实时请求，采用流式读取并在已到达的完整行边界用 marked 增量渲染，**加载多少就显示多少**，同时并行预加载 zreader，正文完整且阅读器就绪后无缝切换。静态产物不包含 `/api`、`/downloads`、封面目录、正文或 `resources.json`。
 - 由于正文字符串不在预渲染 HTML 中，章节页的正文 SEO 会弱于纯静态模式（标题、描述、canonical、JSON-LD、sitemap 仍保留）；这是为了保证书站零正文、资源与展示彻底分离。
 - 运行时请求：章节正文、封面、全书下载、搜索索引均直接指向资源站；搜索页从各资源站的 `search-index-lite.json`（模糊/精确）或 `search-index.json`（深度）加载索引。
 - 多个资源站：在 `config/resource-sites.json` 的 `sites` 数组增加仓库/域名即可；每个资源站需遵循 `book-resource-site/v1` 契约（根目录 `site.json`，提供目录、清单、正文、封面、下载、搜索索引路径）。
@@ -80,7 +80,7 @@ scripts/build.mjs              # 生成 dist/ 资源站产物
 ## 交互与加载
 
 - 页面切换无淡入淡出，内容即时呈现。
-- 全局顶部循环进度条（`TopLoadingBar`）：路由跳转、搜索索引加载、阅读器加载时在页面顶部循环滚动动画。
+- 全局顶部循环进度条（`TopLoadingBar`）：路由跳转、搜索索引加载、章节流式加载/阅读器加载时在页面顶部循环滚动动画，章节加载中还会显示已加载百分比或大小。
 - `scripts/patch-zreader.cjs` 将 zreader 0.4.1 的阅读器、目录、设置、高亮、草稿编辑器及错误提示汉化为简体中文。
 - 阅读器数据（高亮、笔记、书签、进度、草稿、设置）通过 `app/utils/clientCache.ts` 的 StorageAdapter 保存在 `book:v1:*`，同时记录结构化操作到 outbox，预留云端同步。
 
