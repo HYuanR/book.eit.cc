@@ -59,13 +59,25 @@ function booksDirectory() {
   return join(process.cwd(), '.resource-cache', 'books')
 }
 
+// 书站只保留路由和展示所需元数据：去掉正文摘录类字段，确保章节正文不进入书站构建产物
+function projectBookForBookSite(book: BookManifest): BookManifest {
+  const { highlights: _highlights, ...rest } = book
+  return {
+    ...rest,
+    chapters: book.chapters.map((chapter) => {
+      const { description: _description, ...chapterRest } = chapter
+      return chapterRest
+    }),
+  }
+}
+
 export function loadBooks(): BookManifest[] {
   const dir = booksDirectory()
   if (!existsSync(dir)) return []
 
   return readdirSync(dir)
     .filter((file) => file.endsWith('.json'))
-    .map((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as BookManifest)
+    .map((file) => projectBookForBookSite(JSON.parse(readFileSync(join(dir, file), 'utf8')) as BookManifest))
     .sort(
       (a, b) =>
         (a.order ?? 9999) - (b.order ?? 9999)
@@ -96,6 +108,3 @@ export function toBookSummary(book: BookManifest): BookSummary {
   }
 }
 
-export function chapterFilePath(bookId: string, slug: string) {
-  return join(process.cwd(), '.resource-cache', 'content', 'books', bookId, `${slug}.md`)
-}

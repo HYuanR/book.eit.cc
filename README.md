@@ -7,15 +7,16 @@
 ```bash
 npm install      # postinstall 会同步资源站元数据并汉化 zreader
 npm run dev      # 本地开发 http://localhost:3000
-npm run generate # 先同步资源数据，再生成静态站点到 .output/public
+npm run generate # 同步元数据并生成静态站点到 .output/public
 npm run preview  # 预览构建结果
 ```
 
-单独同步资源数据：
+单独同步资源数据（书站构建只需元数据，章节正文在运行时按需从资源站加载）：
 
 ```bash
-npm run sync:resources                     # 同步全部书籍数据到 .resource-cache
-node scripts/sync-resources.mjs --meta-only # 仅同步站点/目录/清单元数据
+npm run sync:resources                      # 仅同步站点/目录/清单元数据（书站构建使用）
+npm run sync:resources:full                 # 可选：把章节正文也同步到本地 .resource-cache（不参与构建）
+node scripts/sync-resources.mjs --meta-only # 兼容旧参数，等同 sync:resources
 ```
 
 ## 目录结构
@@ -58,8 +59,9 @@ scripts/build.mjs              # 生成 dist/ 资源站产物
 ```
 
 - `bres.eit.cc` 构建后提供 `site.json`、`api/books.json`、`api/books/<id>.json`、`api/books/<id>/source.json`、`api/search-index.json`、`api/search-index-lite.json`、`downloads/<id>.txt`、`content/books/...`、`assets/images/books/...`。
-- 书站构建时由 `scripts/sync-resources.mjs` 将资源数据同步到 `.resource-cache/`（不提交），再预渲染所有页面；静态产物不包含 `/api`、`/downloads`、封面目录或 `resources.json`。
-- 运行时封面与下载直接指向资源站；搜索页从各资源站的 `search-index-lite.json`（模糊/精确）或 `search-index.json`（深度）加载索引。
+- 书站构建时由 `scripts/sync-resources.mjs --meta-only` 只同步站点配置、书籍目录和章节元数据到 `.resource-cache/`（不提交）；**章节正文不会进入书站仓库或构建产物**，章节页只预渲染标题、简介、面包屑等元信息，正文在打开章节时由浏览器向 `bres.eit.cc/content/books/<bookId>/<slug>.md` 实时请求并用 marked 渲染后交给 zreader。静态产物不包含 `/api`、`/downloads`、封面目录、正文或 `resources.json`。
+- 由于正文字符串不在预渲染 HTML 中，章节页的正文 SEO 会弱于纯静态模式（标题、描述、canonical、JSON-LD、sitemap 仍保留）；这是为了保证书站零正文、资源与展示彻底分离。
+- 运行时请求：章节正文、封面、全书下载、搜索索引均直接指向资源站；搜索页从各资源站的 `search-index-lite.json`（模糊/精确）或 `search-index.json`（深度）加载索引。
 - 多个资源站：在 `config/resource-sites.json` 的 `sites` 数组增加仓库/域名即可；每个资源站需遵循 `book-resource-site/v1` 契约（根目录 `site.json`，提供目录、清单、正文、封面、下载、搜索索引路径）。
 
 ## 当前收录书籍（95 部 / 4751 章）
@@ -93,7 +95,7 @@ scripts/build.mjs              # 生成 dist/ 资源站产物
 
 - `/`：书库首页（搜索、分类/标签入口）
 - `/books/<bookId>/`：书籍详情与章节目录
-- `/books/<bookId>/<chapter>/`：章节阅读页（静态正文兜底 + zreader + 复制/下载工具）
+- `/books/<bookId>/<chapter>/`：章节阅读页（运行时从资源站加载正文 + zreader + 复制/下载工具）
 - `/search/`：模糊/精确/深度搜索与多条件筛选
 - `/categories/`、`/tags/`：分类与标签总览及详情页
 - `/about/`、`/feedback/`、`/infringement/`：静态说明页

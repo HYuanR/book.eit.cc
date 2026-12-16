@@ -1,17 +1,10 @@
 <script setup lang="ts">
-import type { TocEntry } from 'zreader/react'
 import type { BookManifest } from '~/composables/useBook'
+import type { RuntimeChapterContent } from '~/utils/chapterContent'
+import { fetchChapterContent } from '~/utils/chapterContent'
 import { downloadRemoteFile } from '~/utils/download'
 
 definePageMeta({ layout: false })
-
-interface ChapterContent {
-  bookId: string
-  slug: string
-  html: string
-  toc: TocEntry[]
-  contentHash: string
-}
 
 const route = useRoute()
 const config = useResources()
@@ -74,20 +67,12 @@ useHead({
   ],
 })
 
-const { data: content } = await useFetch<ChapterContent>(
-  `/api/books/${currentBook.id}/chapters/${currentChapter.slug}.json`,
-)
-
-if (!content.value) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: 'Chapter Content Not Found',
-    fatal: true,
-  })
-}
-
+const chapterContent = ref<RuntimeChapterContent | null>(null)
+const contentLoading = ref(true)
+const contentError = ref(false)
 const readerReady = ref(false)
 const readerFailed = ref(false)
+const readerKey = ref(0)
 const copied = ref(false)
 const { begin: beginLoading, end: endLoading } = useTopLoading()
 let copyTimer: ReturnType<typeof setTimeout> | null = null
@@ -98,13 +83,37 @@ function handleReaderFailed() {
   readerFailed.value = true
 }
 
+async function loadChapterContent() {
+  contentLoading.value = true
+  contentError.value = false
+  readerReady.value = false
+  readerFailed.value = false
+  chapterContent.value = null
+  readerKey.value += 1
+  beginLoading('reader')
+  try {
+    // 正文不进入书站构建产物，打开章节时实时向资源站请求 Markdown 并渲染
+    chapterContent.value = await fetchChapterContent(currentBook, currentChapter.slug)
+  } catch (error) {
+    console.error('[Chapter] 章节正文加载失败', error)
+    contentError.value = true
+    endLoading('reader')
+  } finally {
+    contentLoading.value = false
+  }
+}
+
+function retryLoad() {
+  loadChapterContent()
+}
+
 async function downloadWholeBook() {
   if (!downloadUrl.value) return
   await downloadRemoteFile(downloadUrl.value, `${currentBook.title}.txt`)
 }
 
 onMounted(() => {
-  beginLoading('reader')
+  loadChapterContent()
 })
 
 watch([readerReady, readerFailed], ([ready, failed]) => {
@@ -161,14 +170,15 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="reader-page">
-    <div v-show="readerReady" class="zreader-host">
+    <div v-if="chapterContent" v-show="readerReady" class="zreader-host">
       <ReaderIsland
+        :key="readerKey"
         :books="books"
         :book-id="bookMeta.id"
         :chapter-id="currentChapter.slug"
-        :html="content!.html"
-        :toc="content!.toc"
-        :content-hash="content!.contentHash"
+        :html="chapterContent.html"
+        :toc="chapterContent.toc"
+        :content-hash="chapterContent.contentHash"
         :initial-theme="theme"
         @ready="readerReady = true"
         @failed="handleReaderFailed"
@@ -180,16 +190,25 @@ onBeforeUnmount(() => {
       <nav class="reader-fallback-nav" aria-label="阅读导航">
         <NuxtLink :to="bookHref">← {{ currentBook.title }}</NuxtLink>
         <span>{{ displayTitle }}</span>
-        <span v-if="!readerFailed" class="reader-fallback-status" aria-hidden="true">
-          正在加载阅读器…
+        <span v-if="contentError || readerFailed" class="reader-fallback-status" aria-live="polite">
+          正文加载失败
+        </span>
+        <span v-else-if="contentLoading" class="reader-fallback-status" aria-hidden="true">
+          正在加载正文…
         </span>
         <span v-else class="reader-fallback-status" aria-hidden="true">
-          阅读器加载失败，已显示静态正文
+          正在加载阅读器…
         </span>
       </nav>
       <article class="prose reader-fallback-content">
         <h1>{{ displayTitle }}</h1>
-        <div v-html="content!.html" />
+        <p v-if="contentError || readerFailed" class="reader-fallback-error" role="alert">
+          无法从资源站加载本章正文，请检查网络后重试。
+          <button type="button" class="btn" @click="retryLoad">重试</button>
+        </p>
+        <p v-else class="reader-fallback-loading">
+          正在从资源站加载本章内容…
+        </p>
       </article>
     </div>
 

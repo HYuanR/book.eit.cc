@@ -14,8 +14,8 @@
  *   GET <base>/assets/images/books/<id>.svg
  *
  * Usage:
- *   node scripts/sync-resources.mjs              # meta + all chapter markdown
- *   node scripts/sync-resources.mjs --meta-only  # only site/resource/catalog/manifests
+ *   node scripts/sync-resources.mjs              # only site/resource/catalog/manifests
+ *   node scripts/sync-resources.mjs --full       # meta + all chapter markdown (not used by site build)
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -23,7 +23,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const cacheDir = path.join(root, '.resource-cache')
-const metaOnly = process.argv.includes('--meta-only')
+const fullContent = process.argv.includes('--full')
+const metaOnly = !fullContent
 const concurrency = Math.max(1, Number(process.env.SYNC_RESOURCE_CONCURRENCY || 12))
 const overrideBase = process.env.RESOURCE_BASE_OVERRIDE || ''
 
@@ -78,8 +79,10 @@ async function main() {
   ensureDir(cacheDir)
   ensureDir(path.join(cacheDir, 'books'))
   const contentDir = path.join(cacheDir, 'content', 'books')
-  if (!metaOnly) fs.rmSync(contentDir, { recursive: true, force: true })
-  ensureDir(contentDir)
+  if (!metaOnly) {
+    fs.rmSync(contentDir, { recursive: true, force: true })
+    ensureDir(contentDir)
+  }
 
   const sites = []
   const catalog = []

@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync:resources": "node scripts/sync-resources.mjs",
-    "dev": "node scripts/sync-resources.mjs && nuxt dev",
-    "build": "node scripts/sync-resources.mjs && nuxt build",
-    "generate": "node scripts/sync-resources.mjs && nuxt generate",
+    "sync:resources": "node scripts/sync-resources.mjs --meta-only",
+    "sync:resources:full": "node scripts/sync-resources.mjs --full",
+    "dev": "node scripts/sync-resources.mjs --meta-only && nuxt dev",
+    "build": "node scripts/sync-resources.mjs --meta-only && nuxt build",
+    "generate": "node scripts/sync-resources.mjs --meta-only && nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "node scripts/sync-resources.mjs --meta-only && nuxt prepare && node scripts/patch-zreader.cjs"
   },
@@ -19,6 +20,7 @@
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
     "katex": "^0.16.47",
+    "marked": "^17.0.6",
     "nuxt": "^4.7.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
