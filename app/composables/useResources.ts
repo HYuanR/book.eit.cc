@@ -12,6 +12,7 @@ export interface ResourceSiteInfo {
   resourcesUrl: string
   searchLiteUrl: string
   searchIndexUrl: string
+  searchManifestUrl?: string
   coversBase: string
   contentBase: string
   downloadsBase: string

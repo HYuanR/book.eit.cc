@@ -1,27 +1,8 @@
 <script setup lang="ts">
 import type { BookSummary } from '~/composables/useBook'
+import type { SearchEntry, SearchMode } from '~/utils/searchEngine'
 import { RESOURCE_SITES } from '~/composables/useResources'
-
-interface SearchEntry {
-  bookId: string
-  bookTitle: string
-  author: string
-  category: string
-  tags: string[]
-  year: string
-  rating: number | null
-  language: string
-  slug: string
-  title: string
-  label: string
-  part: string
-  description: string
-  highlights: string[]
-  content?: string
-  comments?: string[]
-}
-
-type SearchMode = 'fuzzy' | 'exact' | 'deep'
+import { loadSearchShards, SearchEngine } from '~/utils/searchEngine'
 
 const route = useRoute()
 const config = useResources()
@@ -50,90 +31,129 @@ const filters = reactive({
 })
 
 const { begin: beginLoading, end: endLoading } = useTopLoading()
-const liteIndex = ref<SearchEntry[] | null>(null)
-const fullIndex = ref<SearchEntry[] | null>(null)
-const liteLoading = ref(false)
-const fullLoading = ref(false)
-const liteError = ref(false)
-const fullError = ref(false)
-let litePromise: Promise<void> | null = null
-let fullPromise: Promise<void> | null = null
+const results = ref<SearchEntry[]>([])
+const searchLoading = ref(false)
+const searchError = ref(false)
+const partialIndexError = ref(false)
+const shardProgress = reactive({ done: 0, total: 0, matched: 0, failed: 0 })
+const workerCount = ref(0)
+let searchEngine: SearchEngine | null = null
+let searchSeq = 0
+let debounceTimer: ReturnType<typeof setTimeout> | null = null
+const visibleLimit = ref(30)
 
-async function fetchIndexFromSites(key: 'searchLiteUrl' | 'searchIndexUrl') {
-  const sites = RESOURCE_SITES.filter((site) => site[key])
-  if (!sites.length) throw new Error('No resource site configured')
-  const lists = await Promise.all(sites.map(async (site) => {
-    const res = await fetch(site[key])
-    if (!res.ok) throw new Error(`${site.id}: ${res.status}`)
-    return (await res.json()) as SearchEntry[]
-  }))
-  return lists.flat()
+function ensureEngine() {
+  if (!searchEngine) {
+    searchEngine = new SearchEngine()
+    workerCount.value = searchEngine.workerCount
+  }
+  return searchEngine
 }
 
-function ensureLiteIndex() {
-  if (liteIndex.value) return Promise.resolve()
-  if (litePromise) return litePromise
-  liteLoading.value = true
-  liteError.value = false
-  beginLoading('search-lite')
-  litePromise = (async () => {
-    try {
-      liteIndex.value = await fetchIndexFromSites('searchLiteUrl')
-    } catch {
-      liteError.value = true
-      litePromise = null
-    } finally {
-      liteLoading.value = false
-      endLoading('search-lite')
-    }
-  })()
-  return litePromise
+async function runSearch() {
+  const seq = ++searchSeq
+  const keyword = query.value.trim()
+  if (!keyword) {
+    searchEngine?.cancel()
+    results.value = []
+    searchLoading.value = false
+    searchError.value = false
+    partialIndexError.value = false
+    shardProgress.done = 0
+    shardProgress.total = 0
+    shardProgress.matched = 0
+    shardProgress.failed = 0
+    visibleLimit.value = 30
+    endLoading('search')
+    return
+  }
+
+  searchLoading.value = true
+  searchError.value = false
+  partialIndexError.value = false
+  results.value = []
+  shardProgress.done = 0
+  shardProgress.total = 0
+  shardProgress.matched = 0
+  shardProgress.failed = 0
+  visibleLimit.value = 30
+  beginLoading('search')
+
+  const activeMode = mode.value
+  const activeFilters = { ...filters }
+  try {
+    const shards = await loadSearchShards(activeMode)
+    if (seq !== searchSeq) return
+    shardProgress.total = shards.length
+    const tokens = keyword.toLowerCase().split(/\s+/).filter(Boolean)
+    const engine = ensureEngine()
+    engine.search(
+      shards,
+      { mode: activeMode, tokens, filters: activeFilters, cache: activeMode !== 'deep' },
+      {
+        onProgress: (info) => {
+          if (seq !== searchSeq) return
+          shardProgress.done = info.done
+          shardProgress.total = info.total
+          shardProgress.matched = info.matched
+          shardProgress.failed = info.failed
+        },
+        onResults: (incoming) => {
+          if (seq !== searchSeq) return
+          if (incoming.length) results.value = results.value.concat(incoming)
+        },
+        onDone: (info) => {
+          if (seq !== searchSeq) return
+          shardProgress.done = info.done
+          shardProgress.total = info.total
+          shardProgress.matched = info.matched
+          shardProgress.failed = info.failed
+          searchLoading.value = false
+          partialIndexError.value = info.failed > 0
+          searchError.value = info.matched === 0 && info.total > 0 && info.failed >= info.total
+          endLoading('search')
+        },
+      },
+    )
+  } catch (error) {
+    if (seq !== searchSeq) return
+    console.error('[Search] 搜索索引加载失败', error)
+    searchLoading.value = false
+    searchError.value = true
+    partialIndexError.value = false
+    endLoading('search')
+  }
 }
 
-function ensureFullIndex() {
-  if (fullIndex.value) return Promise.resolve()
-  if (fullPromise) return fullPromise
-  fullLoading.value = true
-  fullError.value = false
-  beginLoading('search-full')
-  fullPromise = (async () => {
-    try {
-      fullIndex.value = await fetchIndexFromSites('searchIndexUrl')
-    } catch {
-      fullError.value = true
-      fullPromise = null
-    } finally {
-      fullLoading.value = false
-      endLoading('search-full')
-    }
-  })()
-  return fullPromise
+function scheduleSearch() {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    debounceTimer = null
+    runSearch()
+  }, 180)
 }
 
-function ensureActiveIndex() {
-  return mode.value === 'deep' ? ensureFullIndex() : ensureLiteIndex()
+function retrySearch() {
+  runSearch()
 }
 
 watch(
-  [query, mode],
+  [query, mode, () => ({ ...filters })],
   () => {
-    if (!query.value.trim()) return
-    ensureActiveIndex()
+    scheduleSearch()
   },
-  { immediate: true },
+  { deep: true },
 )
 
-const activeIndex = computed(() => (mode.value === 'deep' ? fullIndex.value : liteIndex.value))
-const activeLoading = computed(() => (
-  mode.value === 'deep'
-    ? fullLoading.value && !fullIndex.value
-    : liteLoading.value && !liteIndex.value
-))
-const activeError = computed(() => (
-  mode.value === 'deep'
-    ? fullError.value && !fullIndex.value
-    : liteError.value && !liteIndex.value
-))
+onMounted(() => {
+  if (query.value.trim()) runSearch()
+})
+
+onBeforeUnmount(() => {
+  if (debounceTimer) clearTimeout(debounceTimer)
+  searchEngine?.cancel()
+  endLoading('search')
+})
 
 const categories = computed(() =>
   [...new Set(bookList.value.map((b) => b.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN')),
@@ -188,60 +208,6 @@ function resetFilters() {
   filters.language = ''
 }
 
-function fuzzyTitle(title: string, keyword: string) {
-  const text = title.toLowerCase().replace(/\s+/g, '')
-  const key = keyword.toLowerCase().replace(/\s+/g, '')
-  if (!key) return false
-  if (text.includes(key)) return true
-  let i = 0
-  for (const ch of text) {
-    if (ch === key[i]) i += 1
-    if (i === key.length) return true
-  }
-  return false
-}
-
-function matchesFilters(entry: SearchEntry) {
-  if (filters.category && entry.category !== filters.category) return false
-  if (filters.author && !entry.author.includes(filters.author)) return false
-  if (filters.tag && !(entry.tags ?? []).includes(filters.tag)) return false
-  if (filters.year && entry.year !== filters.year) return false
-  if (filters.minRating && (entry.rating ?? 0) < filters.minRating) return false
-  if (filters.language && entry.language !== filters.language) return false
-  return true
-}
-
-function matchesQuery(entry: SearchEntry, keyword: string) {
-  const tokens = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  if (!tokens.length) return false
-
-  if (mode.value === 'fuzzy') {
-    return tokens.every((token) => fuzzyTitle(entry.title, token))
-  }
-
-  if (mode.value === 'exact') {
-    const haystack = [entry.title, entry.description, ...(entry.highlights ?? [])].join(' ').toLowerCase()
-    return tokens.every((token) => haystack.includes(token))
-  }
-
-  const haystack = [
-    entry.title,
-    entry.description,
-    ...(entry.highlights ?? []),
-    entry.content ?? '',
-    ...(entry.comments ?? []),
-  ].join(' ').toLowerCase()
-  return tokens.every((token) => haystack.includes(token))
-}
-
-const results = computed(() => {
-  const keyword = query.value.trim()
-  if (!keyword || !activeIndex.value) return []
-  return activeIndex.value.filter((entry) => matchesFilters(entry) && matchesQuery(entry, keyword))
-})
-
-const visibleLimit = ref(30)
-watch([query, mode, filters], () => { visibleLimit.value = 30 })
 const visibleResults = computed(() => results.value.slice(0, visibleLimit.value))
 
 function escapeHtml(value: string) {
@@ -263,6 +229,7 @@ function highlight(value: string) {
 }
 
 function snippetFor(entry: SearchEntry) {
+  if (entry.hitSnippet) return entry.hitSnippet
   const tokens = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
   if (mode.value === 'deep' && entry.content) {
     const lower = entry.content.toLowerCase()
@@ -296,6 +263,12 @@ function chapterSourceUrl(entry: SearchEntry) {
 
 function chapterDisplayTitle(entry: SearchEntry) {
   return entry.label ? `${entry.label} ${entry.title}` : entry.title
+}
+
+function chapterLink(entry: SearchEntry) {
+  const base = `/books/${entry.bookId}/${entry.slug}/`
+  const keyword = query.value.trim()
+  return keyword ? `${base}?q=${encodeURIComponent(keyword)}` : base
 }
 
 usePageSeo({
@@ -405,26 +378,29 @@ usePageSeo({
       </div>
     </section>
 
-    <section v-else-if="activeLoading" class="search-loading" aria-live="polite">
-      <span>正在加载搜索索引…</span>
-    </section>
-
-    <section v-else-if="activeError" class="search-empty">
+    <section v-else-if="searchError" class="search-empty">
       <p class="empty-state">搜索索引加载失败。</p>
-      <button type="button" class="btn" @click="ensureActiveIndex">重试</button>
+      <button type="button" class="btn" @click="retrySearch">重试</button>
     </section>
 
     <template v-else>
       <div class="search-meta">
-        <span>共找到 <strong>{{ results.length }}</strong> 条章节结果</span>
+        <span v-if="searchLoading">
+          正在多线程检索：已命中 <strong>{{ results.length }}</strong> 条<template v-if="shardProgress.total">（{{ shardProgress.done }}/{{ shardProgress.total }} 分片<template v-if="workerCount"> · {{ workerCount }} 线程</template>）</template>
+        </span>
+        <span v-else>共找到 <strong>{{ results.length }}</strong> 条章节结果<template v-if="workerCount"> · {{ workerCount }} 线程并行</template></span>
         <span v-if="results.length > visibleResults.length">当前显示前 {{ visibleResults.length }} 条</span>
       </div>
+
+      <p v-if="partialIndexError && !searchLoading" class="search-partial-warning">
+        部分索引分片加载失败，结果可能不完整。
+      </p>
 
       <section v-if="visibleResults.length" class="search-results" aria-label="搜索结果">
         <article v-for="entry in visibleResults" :key="`${entry.bookId}-${entry.slug}`" class="search-result">
           <h2 class="search-result-title">
             <NuxtLink
-              :to="`/books/${entry.bookId}/${entry.slug}/`"
+              :to="chapterLink(entry)"
               :data-source-url="chapterSourceUrl(entry)"
               :data-chapter-title="chapterDisplayTitle(entry)"
               :data-book-title="entry.bookTitle"
@@ -446,12 +422,20 @@ usePageSeo({
         </article>
       </section>
 
+      <section v-else-if="searchLoading" class="search-loading" aria-live="polite">
+        <span>正在并行请求索引分片并匹配结果…</span>
+      </section>
+
       <p v-else class="empty-state search-empty">
         没有找到匹配「{{ query }}」的章节，试试更换关键词或放宽筛选条件。
       </p>
 
       <div v-if="results.length > visibleResults.length" class="search-more">
         <button type="button" class="btn" @click="visibleLimit += 30">加载更多结果</button>
+      </div>
+
+      <div v-if="searchLoading && results.length" class="search-loading search-loading-inline" aria-live="polite">
+        <span>仍在并行检索其余索引分片，结果会继续追加…</span>
       </div>
     </template>
   </div>

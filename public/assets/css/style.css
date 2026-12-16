@@ -1107,6 +1107,21 @@ p {
   font-size: 0.9375rem;
 }
 
+.search-loading-inline {
+  padding: 0.75rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.search-partial-warning {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 .search-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1491,6 +1506,23 @@ p {
 
 .chapter-early-pending:empty {
   display: none;
+}
+
+.reader-search-hit {
+  scroll-margin-top: 84px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 42%, transparent);
+  animation: reader-search-hit-pulse 1.6s ease-out 2;
+}
+
+@keyframes reader-search-hit-pulse {
+  0% {
+    background: color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  100% {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
 }
 
 /* ===== 页脚 ===== */

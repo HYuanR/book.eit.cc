@@ -98,6 +98,60 @@ const { begin: beginLoading, end: endLoading } = useTopLoading()
 let copyTimer: ReturnType<typeof setTimeout> | null = null
 
 const downloadUrl = computed(() => currentBook.downloadUrl || '')
+const searchQuery = computed(() => String(route.query.q ?? '').trim())
+let searchHitTimer: ReturnType<typeof setTimeout> | null = null
+
+function clearSearchHitMarks() {
+  document.querySelectorAll('.reader-search-hit').forEach((el) => el.classList.remove('reader-search-hit'))
+}
+
+function locateSearchHit() {
+  const keyword = searchQuery.value
+  if (!keyword) return
+  const root = document.querySelector('.zreader-island article') || document.querySelector('.reader-partial-content')
+  if (!root) return
+  clearSearchHitMarks()
+  const tokens = keyword.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!tokens.length) return
+  const blocks = Array.from(root.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,td,th,figcaption'))
+    .filter((el) => (el.textContent || '').trim().length > 0)
+  let target: Element | null = null
+  let fallbackTarget: Element | null = null
+  for (const el of blocks) {
+    const text = (el.textContent || '').toLowerCase()
+    if (tokens.every((token) => text.includes(token))) {
+      target = el
+      break
+    }
+    if (!fallbackTarget && tokens.some((token) => text.includes(token))) {
+      fallbackTarget = el
+    }
+  }
+  target = target || fallbackTarget
+  if (!target) return
+  target.classList.add('reader-search-hit')
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+function scheduleLocateSearchHit(delay = 100) {
+  if (searchHitTimer) clearTimeout(searchHitTimer)
+  if (!searchQuery.value) return
+  searchHitTimer = setTimeout(() => {
+    searchHitTimer = null
+    locateSearchHit()
+  }, delay)
+}
+
+watch(readerReady, (ready) => {
+  if (ready) scheduleLocateSearchHit(140)
+})
+
+watch([contentLoading, readerFailed], ([loading, failed]) => {
+  if (!loading && !readerReady.value && (failed || partialHtml.value)) {
+    scheduleLocateSearchHit(60)
+  }
+})
+
 const contentProgressLabel = computed(() => {
   const { loaded, total } = contentProgress.value
   if (loaded <= 0) return ''
@@ -222,6 +276,7 @@ function downloadChapter() {
 
 onBeforeUnmount(() => {
   if (copyTimer) clearTimeout(copyTimer)
+  if (searchHitTimer) clearTimeout(searchHitTimer)
   closeEarlyReader()
   endLoading('reader')
 })

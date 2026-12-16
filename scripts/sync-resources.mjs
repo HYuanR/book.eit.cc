@@ -116,6 +116,7 @@ async function main() {
       resourcesUrl: resourceUrl,
       searchLiteUrl: resolveUrl(base, siteMeta.searchLiteUrl || '/api/search-index-lite.json'),
       searchIndexUrl: resolveUrl(base, siteMeta.searchIndexUrl || '/api/search-index.json'),
+      searchManifestUrl: resolveUrl(base, siteMeta.searchManifestUrl || '/api/search-manifest.json'),
       coversBase: resolveUrl(base, siteMeta.coversBase || '/assets/images/books'),
       contentBase: resolveUrl(base, siteMeta.contentBase || '/content/books'),
       sourceBundleBase: siteMeta.sourceBundleBase ? resolveUrl(base, siteMeta.sourceBundleBase) : '',
