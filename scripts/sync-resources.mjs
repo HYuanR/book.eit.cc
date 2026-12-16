@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Sync all data from configured resource sites into .resource-cache/ (gitignored).
+ * Sync site/book metadata from configured resource sites into the OS temp cache directory.
+ * 书站目录本身不保存任何书籍数据文件。
  *
  * Resource site contract: book-resource-site/v1
  *   GET <base>/site.json
@@ -20,9 +21,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getResourceCacheDir } from '../config/resource-cache.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const cacheDir = path.join(root, '.resource-cache')
+const cacheDir = getResourceCacheDir()
 const fullContent = process.argv.includes('--full')
 const metaOnly = !fullContent
 const concurrency = Math.max(1, Number(process.env.SYNC_RESOURCE_CONCURRENCY || 12))

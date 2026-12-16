@@ -8,9 +8,6 @@ dist
 # dependencies
 node_modules
 
-# resource data cache (synced from resource sites; never commit)
-.resource-cache
-
 # logs
 *.log
 npm-debug.log*

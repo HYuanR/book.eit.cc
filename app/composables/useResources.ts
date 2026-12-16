@@ -1,5 +1,5 @@
-import resources from '../../.resource-cache/resources.json'
-import sites from '../../.resource-cache/sites.json'
+import resources from '~resource-cache/resources.json'
+import sites from '~resource-cache/sites.json'
 
 export interface ResourceSiteInfo {
   id: string

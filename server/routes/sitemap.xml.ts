@@ -1,7 +1,8 @@
-import resources from '../../.resource-cache/resources.json'
+import { loadResourceConfig } from '../utils/resourceConfig'
 import { loadBooks } from '../utils/library'
 
 export default defineEventHandler((event) => {
+  const resources = loadResourceConfig()
   setResponseHeader(event, 'content-type', 'application/xml; charset=utf-8')
 
   const baseUrl = resources.site.url.replace(/\/$/, '')

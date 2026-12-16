@@ -1,5 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+function getResourceCacheDir() {
+  return process.env.BOOK_RESOURCE_CACHE || join(tmpdir(), 'book-eit-cc-resource-cache')
+}
 
 export interface BookChapter {
   slug: string
@@ -56,7 +61,7 @@ export interface BookSummary {
 }
 
 function booksDirectory() {
-  return join(process.cwd(), '.resource-cache', 'books')
+  return join(getResourceCacheDir(), 'books')
 }
 
 // 书站只保留路由和展示所需元数据：去掉正文摘录类字段，确保章节正文不进入书站构建产物

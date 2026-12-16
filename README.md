@@ -14,8 +14,8 @@ npm run preview  # 预览构建结果
 单独同步资源数据（书站构建只需元数据，章节正文在运行时按需从资源站加载）：
 
 ```bash
-npm run sync:resources                      # 仅同步站点/目录/清单元数据（书站构建使用）
-npm run sync:resources:full                 # 可选：把章节正文也同步到本地 .resource-cache（不参与构建）
+npm run sync:resources                      # 仅同步站点/目录/清单元数据到系统临时目录（书站构建使用）
+npm run sync:resources:full                 # 可选：把章节正文也同步到系统临时目录（不参与构建）
 node scripts/sync-resources.mjs --meta-only # 兼容旧参数，等同 sync:resources
 ```
 
@@ -33,14 +33,15 @@ book.eit.cc/
 │   ├── utils/              # clientCache（云端同步预留）、download 等
 │   └── pages/              # 首页、书籍详情、章节阅读、搜索、分类、标签、静态说明页
 ├── config/
-│   └── resource-sites.json # 资源站注册表（支持多个仓库/域名资源站）
+│   ├── resource-sites.json # 资源站注册表（支持多个仓库/域名资源站）
+│   └── resource-cache.mjs  # 构建期临时缓存路径（系统临时目录，不落在 book 目录）
 ├── public/                 # 原样复制到输出目录的站点静态文件（CSS、favicon、CNAME）
 ├── scripts/
-│   ├── sync-resources.mjs  # 从资源站拉取数据到 .resource-cache（gitignored）
+│   ├── sync-resources.mjs  # 从资源站拉取元数据到系统临时缓存目录
 │   └── patch-zreader.cjs   # postinstall 汉化 zreader 界面
 ├── server/
 │   ├── routes/             # 构建期内部数据路由 + robots / sitemap
-│   └── utils/library.ts    # 读取 .resource-cache 书籍数据
+│   └── utils/library.ts    # 读取临时缓存中的书籍元数据（剥离正文摘录）
 ├── .github/workflows/      # GitHub Actions 自动构建部署
 └── nuxt.config.ts
 ```
@@ -53,18 +54,21 @@ book.eit.cc/
 ```text
 api/books/<bookId>.json        # 书籍清单（元数据 + 章节列表）
 content/books/<bookId>/*.md    # 章节正文 Markdown
-assets/images/books/*.svg      # 封面
+content/books/<bookId>/images/*.webp # 章节插图
+assets/images/books/*.webp     # 封面
 resources.json                 # 书站全站配置
 scripts/build.mjs              # 生成 dist/ 资源站产物
 ```
 
 - `bres.eit.cc` 构建后提供 `site.json`、`api/books.json`、`api/books/<id>.json`、`api/books/<id>/source.json`、`api/search-manifest.json`（搜索分片清单）、`api/search/lite/*.json`（轻量分片）、`api/search/full/*.json`（全文分片）、`api/search-index.json`、`api/search-index-lite.json`、`downloads/<id>.txt`、`content/books/...`、`assets/images/books/...`。
-- 书站构建时由 `scripts/sync-resources.mjs --meta-only` 只同步站点配置、书籍目录和章节元数据到 `.resource-cache/`（不提交）；**章节正文不会进入书站仓库或构建产物**，章节页只预渲染标题、简介、面包屑等元信息。
+- 书站构建时由 `scripts/sync-resources.mjs --meta-only` 只同步站点配置、书籍目录和章节元数据到**系统临时目录**（`os.tmpdir()/book-eit-cc-resource-cache`，可通过 `BOOK_RESOURCE_CACHE` 覆盖）；`book.eit.cc` 仓库和目录中**不保留** `.resource-cache`、清单、目录、正文或任何书籍数据文件，book 只是纯前端壳子，所有数据文件都在 `bres.eit.cc`。**章节正文不会进入书站仓库或构建产物**，章节页只预渲染标题、简介、面包屑等元信息。
 - 章节页 HTML 末尾内联极简引导脚本（`app/utils/chapterBootCore.js` / `chapterBoot.ts`），在 Nuxt/JSON/JS 模块加载完成之前就立即向 `bres.eit.cc/content/books/<bookId>/<slug>.md` 发起流式请求并直接把已到达正文渲染到页面，**加载多少就显示多少**；随后 Nuxt Vue 复用同一路流用 marked 渲染并显示进度，zreader 运行时并行预加载，就绪后无缝接管交互。
 - 全站保持 **SPA** 导航：`app/plugins/chapter-links.client.ts` 在捕获阶段拦截章节链接点击，立即启动上述流式浮层并调用 Nuxt Router 切换路由，因此既有 SPA 体验又不等待 `_payload.json`/路由 JS 才显示正文；直开/刷新章节页由内联引导脚本处理。静态产物不包含 `/api`、`/downloads`、封面目录、正文或 `resources.json`。
 - 阅读器支持插图：章节 Markdown 可用 `![说明](images/xxx.webp)`，前端基于章节 Markdown 地址解析相对路径为 `bres.eit.cc` 绝对 URL，为图片添加懒加载与 zreader 点击放大标记；构建期与阅读器均支持显示。资源站封面与章节插图统一为 **WebP**。
 - 由于正文字符串不在预渲染 HTML 中，章节页的正文 SEO 会弱于纯静态模式（标题、描述、canonical、JSON-LD、sitemap 仍保留）；这是为了保证书站零正文、资源与展示彻底分离。
-- 运行时请求：章节正文、封面、全书下载、搜索分片均直接指向资源站；搜索页通过 `app/utils/searchEngine.ts` 为**每个分片创建一个独立 Web Worker 线程，不设线程数量上限**，按 `search-manifest.json` 并行请求分片索引并逐片返回命中结果（有什么就先显示什么，不再等待整个索引下载完成）。模糊/精确搜索使用轻量分片（约 5 MB，17 片 → 17 个常驻线程，线程内缓存分片），深度搜索使用全文分片（约 70 MB，约 189 片 → 每个分片独立临时线程，完成即回收）；搜索结果链接携带 `?q=关键词`，进入章节后自动滚动到匹配段落并高亮锁定（`.reader-search-hit`）。
+- 运行时请求：章节正文、封面、全书下载、搜索分片均直接指向资源站；搜索页通过 `app/utils/searchEngine.ts` 为**每个分片创建一个独立 Web Worker 线程，不设线程数量上限**，按 `search-manifest.json` 并行请求分片索引并逐片返回命中结果（有什么就先显示什么，不再等待整个索引下载完成）。模糊/精确搜索使用轻量分片（约 5 MB，17 片 → 17 个常驻线程，线程内缓存分片），深度搜索使用全文分片（约 70 MB，约 189 片 → 每个分片独立临时线程，完成即回收）。
+- 搜索性能优化（**不压缩/不裁剪任何正文内容**）：资源站为索引生成内容哈希版本号，分片 URL 带 `?v=版本`；浏览器 Worker 通过 Cache Storage（`book-search-shards-v1`）持久缓存完整未压缩分片，版本变化自动失效；文案匹配改为逐字段判断、中文直接 `indexOf` 不复制/不 lowercase 整章正文，英文按需 lowercase，结果只回传命中元数据与摘要。首次深度检索需拉取完整未压缩全文分片，后续查询/再次访问直接读取本地缓存分片。
+- 搜索结果链接携带 `?q=关键词`，进入章节后自动滚动到匹配段落并高亮锁定（`.reader-search-hit`）。
 - 兼容旧资源站：如果资源站没有 `search-manifest.json` 分片清单，则自动回退到 `search-index-lite.json` / `search-index.json` 单文件。
 - 多个资源站：在 `config/resource-sites.json` 的 `sites` 数组增加仓库/域名即可；每个资源站需遵循 `book-resource-site/v1` 契约（根目录 `site.json`，提供目录、清单、正文、封面、下载、搜索索引路径）。
 

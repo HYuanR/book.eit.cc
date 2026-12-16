@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { getResourceCacheDir } from './config/resource-cache.mjs'
 
 interface BookConfig {
   id: string
@@ -8,10 +9,10 @@ interface BookConfig {
   chapters: Array<{ slug: string }>
 }
 
-const cacheDir = join(process.cwd(), '.resource-cache')
+const cacheDir = getResourceCacheDir()
 const booksDir = join(cacheDir, 'books')
 if (!existsSync(booksDir)) {
-  throw new Error('Missing .resource-cache/books. Run `node scripts/sync-resources.mjs` first (or use npm run generate).')
+  throw new Error('Missing resource cache books. Run `node scripts/sync-resources.mjs` first (or use npm run generate).')
 }
 const books = readdirSync(booksDir)
   .filter((file) => file.endsWith('.json'))
@@ -34,6 +35,17 @@ const browseRoutes = [
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-16',
   devtools: { enabled: false },
+  // 构建期资源元数据放在系统临时目录，book 目录不落任何书籍数据文件
+  alias: {
+    '~resource-cache': cacheDir,
+  },
+  vite: {
+    server: {
+      fs: {
+        allow: [process.cwd(), cacheDir],
+      },
+    },
+  },
   // 页面切换不使用淡入淡出，直接即时切换
   app: {
     pageTransition: false,

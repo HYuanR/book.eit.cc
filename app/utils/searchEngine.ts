@@ -73,6 +73,8 @@ interface SearchManifestGroup {
 
 interface SearchManifest {
   schemaVersion?: number
+  version?: string
+  generatedAt?: string
   lite?: SearchManifestGroup
   full?: SearchManifestGroup
 }
@@ -116,33 +118,82 @@ function matchesFilters(entry, filters) {
   return true;
 }
 
+function hasAsciiLetter(token) {
+  return /[a-z]/i.test(token);
+}
+
 function matchesQuery(entry, mode, tokens) {
   if (!tokens || !tokens.length) return false;
   if (mode === 'fuzzy') {
     return tokens.every((token) => fuzzyTitle(entry.title, token));
   }
   if (mode === 'exact') {
-    const haystack = [entry.title, entry.description, ...(entry.highlights || [])].join(' ').toLowerCase();
-    return tokens.every((token) => haystack.includes(token));
+    const metaParts = [entry.title, entry.description].concat(entry.highlights || []);
+    if (tokens.some(hasAsciiLetter)) {
+      const haystack = metaParts.join(' ').toLowerCase();
+      return tokens.every((token) => haystack.includes(token));
+    }
+    for (let t = 0; t < tokens.length; t++) {
+      const token = tokens[t];
+      let found = false;
+      for (let i = 0; i < metaParts.length; i++) {
+        if (String(metaParts[i] || '').includes(token)) { found = true; break; }
+      }
+      if (!found) return false;
+    }
+    return true;
   }
-  const haystack = [
-    entry.title,
-    entry.description,
-    ...(entry.highlights || []),
-    entry.content || '',
-    ...(entry.comments || []),
-  ].join(' ').toLowerCase();
-  return tokens.every((token) => haystack.includes(token));
+  // 深度搜索：逐字段匹配，不再 join 整章内容后再 lowercase 复制整段正文
+  const metaParts = [entry.title, entry.description]
+    .concat(entry.highlights || [], entry.comments || []);
+  const content = entry.content || '';
+  let metaLower = null;
+  let contentLower = null;
+  for (let t = 0; t < tokens.length; t++) {
+    const token = tokens[t];
+    const ascii = hasAsciiLetter(token);
+    let found = false;
+    if (ascii) {
+      if (metaLower === null) metaLower = metaParts.join(' ').toLowerCase();
+      found = metaLower.includes(token);
+    } else {
+      for (let i = 0; i < metaParts.length; i++) {
+        if (String(metaParts[i] || '').includes(token)) { found = true; break; }
+      }
+    }
+    if (!found && content) {
+      if (ascii) {
+        if (contentLower === null) contentLower = content.toLowerCase();
+        found = contentLower.includes(token);
+      } else {
+        found = content.includes(token);
+      }
+    }
+    if (!found) return false;
+  }
+  return true;
+}
+
+function findHitIndex(content, tokens) {
+  let lower = null;
+  let hit = -1;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    let pos;
+    if (hasAsciiLetter(token)) {
+      if (lower === null) lower = content.toLowerCase();
+      pos = lower.indexOf(token);
+    } else {
+      pos = content.indexOf(token);
+    }
+    if (pos >= 0 && (hit < 0 || pos < hit)) hit = pos;
+  }
+  return hit;
 }
 
 function makeSnippet(entry, mode, tokens) {
   if (mode === 'deep' && entry.content) {
-    const lower = entry.content.toLowerCase();
-    let hit = -1;
-    for (const token of tokens) {
-      const pos = lower.indexOf(token);
-      if (pos >= 0 && (hit < 0 || pos < hit)) hit = pos;
-    }
+    const hit = findHitIndex(entry.content, tokens);
     if (hit >= 0) {
       const start = Math.max(0, hit - 36);
       const end = Math.min(entry.content.length, hit + 90);
@@ -150,11 +201,37 @@ function makeSnippet(entry, mode, tokens) {
     }
   }
   if (mode === 'exact') {
-    const featured = [entry.description, ...(entry.highlights || [])]
-      .find((text) => tokens.some((token) => String(text || '').toLowerCase().includes(token)));
-    if (featured) return featured;
+    const fields = [entry.description].concat(entry.highlights || []);
+    for (let i = 0; i < fields.length; i++) {
+      const text = String(fields[i] || '');
+      const lowerText = tokens.some(hasAsciiLetter) ? text.toLowerCase() : text;
+      for (let t = 0; t < tokens.length; t++) {
+        if (lowerText.includes(tokens[t])) return text;
+      }
+    }
   }
   return entry.description || String(entry.content || '').slice(0, 120);
+}
+
+async function loadShardEntries(url, controller) {
+  let cache = null;
+  try {
+    if (typeof caches !== 'undefined') cache = await caches.open('book-search-shards-v1');
+  } catch (e) {
+    cache = null;
+  }
+  let response = null;
+  if (cache) {
+    try { response = await cache.match(url); } catch (e) { response = null; }
+  }
+  if (!response) {
+    response = await fetch(url, controller ? { signal: controller.signal } : undefined);
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    if (cache) {
+      try { await cache.put(url, response.clone()); } catch (e) {}
+    }
+  }
+  return await response.json();
 }
 
 function compactEntry(entry, mode, tokens) {
@@ -209,9 +286,7 @@ self.onmessage = function (event) {
     try {
       let entries = useCache ? shardCache.get(shard.url) : null;
       if (!entries) {
-        const res = await fetch(shard.url, controller ? { signal: controller.signal } : undefined);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        entries = await res.json();
+        entries = await loadShardEntries(shard.url, controller);
         if (useCache) shardCache.set(shard.url, entries);
       }
       if (queryId !== latestQueryId) return;
@@ -258,12 +333,18 @@ async function fetchSiteShards(mode: SearchMode): Promise<SearchShard[]> {
         if (!group || !Array.isArray(group.shards) || !group.shards.length) {
           throw new Error('Invalid search manifest')
         }
-        return group.shards.map((shard, index) => ({
-          id: `${site.id}-${shard.id || `${modeKey}-${String(index).padStart(3, '0')}`}`,
-          url: new URL(shard.url, manifestUrl).href,
-          count: shard.count,
-          bytes: shard.bytes,
-        }))
+        const version = manifest.version || manifest.generatedAt || ''
+        return group.shards.map((shard, index) => {
+          const url = new URL(shard.url, manifestUrl)
+          // 版本化分片 URL 让浏览器 Cache Storage 可以长期复用未压缩的完整分片
+          if (version) url.searchParams.set('v', version)
+          return {
+            id: `${site.id}-${shard.id || `${modeKey}-${String(index).padStart(3, '0')}`}`,
+            url: url.href,
+            count: shard.count,
+            bytes: shard.bytes,
+          }
+        })
       } catch (error) {
         // 兼容旧资源站：没有分片清单时退回完整索引单文件
         const fallbackUrl = mode === 'deep' ? site.searchIndexUrl : site.searchLiteUrl
