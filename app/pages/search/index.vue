@@ -43,10 +43,7 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null
 const visibleLimit = ref(30)
 
 function ensureEngine() {
-  if (!searchEngine) {
-    searchEngine = new SearchEngine()
-    workerCount.value = searchEngine.workerCount
-  }
+  if (!searchEngine) searchEngine = new SearchEngine()
   return searchEngine
 }
 
@@ -63,6 +60,7 @@ async function runSearch() {
     shardProgress.total = 0
     shardProgress.matched = 0
     shardProgress.failed = 0
+    workerCount.value = 0
     visibleLimit.value = 30
     endLoading('search')
     return
@@ -115,6 +113,7 @@ async function runSearch() {
         },
       },
     )
+    workerCount.value = engine.lastWorkerCount
   } catch (error) {
     if (seq !== searchSeq) return
     console.error('[Search] 搜索索引加载失败', error)

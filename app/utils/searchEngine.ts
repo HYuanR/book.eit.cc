@@ -77,23 +77,6 @@ interface SearchManifest {
   full?: SearchManifestGroup
 }
 
-interface WorkerTask {
-  queryId: number
-  shard: SearchShard
-  mode: SearchMode
-  tokens: string[]
-  filters: SearchFilters
-  cache: boolean
-}
-
-interface WorkerSlot {
-  worker: Worker
-  queue: WorkerTask[]
-  inFlight: number
-}
-
-const CONCURRENCY_PER_WORKER = 4
-
 interface SearchState {
   queryId: number
   total: number
@@ -307,44 +290,28 @@ export function loadSearchShards(mode: SearchMode) {
 }
 
 export class SearchEngine {
-  readonly workerCount: number
-  private slots: WorkerSlot[] = []
+  /** 当前/最近一次检索实际启动的线程数（每个分片一个独立 Worker，不设上限） */
+  lastWorkerCount = 0
   private workerUrl: string | null = null
   private sequence = 0
   private current: SearchState | null = null
+  // 轻量索引分片 Worker 常驻以缓存已解析分片；每个分片对应一个独立线程
+  private cachedWorkers = new Map<string, Worker>()
+  // 全文分片用一次性 Worker，结果返回或取消后立即终止释放内存
+  private ephemeralWorkers = new Set<Worker>()
 
   constructor() {
     if (typeof window === 'undefined' || typeof Worker === 'undefined') {
-      this.workerCount = 0
+      this.workerUrl = null
       return
     }
-    const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4
-    this.workerCount = Math.max(2, Math.min(6, Math.max(2, cores - 1)))
     const blob = new Blob([WORKER_SOURCE], { type: 'application/javascript' })
     this.workerUrl = URL.createObjectURL(blob)
-    for (let index = 0; index < this.workerCount; index += 1) {
-      const worker = new Worker(this.workerUrl)
-      const slot: WorkerSlot = { worker, queue: [], inFlight: 0 }
-      worker.onmessage = (event) => this.handleMessage(index, event.data)
-      worker.onerror = () => this.handleWorkerCrash()
-      this.slots.push(slot)
-    }
   }
 
-  private dispatchSlot(slot: WorkerSlot) {
-    while (slot.inFlight < CONCURRENCY_PER_WORKER && slot.queue.length) {
-      const task = slot.queue.shift()!
-      slot.inFlight += 1
-      slot.worker.postMessage({
-        type: 'search',
-        queryId: task.queryId,
-        shard: task.shard,
-        mode: task.mode,
-        tokens: task.tokens,
-        filters: task.filters,
-        cache: task.cache,
-      })
-    }
+  private createWorker() {
+    if (!this.workerUrl) throw new Error('当前环境不支持 Web Worker')
+    return new Worker(this.workerUrl)
   }
 
   private finishIfDone() {
@@ -356,13 +323,10 @@ export class SearchEngine {
     state.callbacks.onDone?.({ done: state.done, total: state.total, matched: state.matched, failed: state.failed, canceled: false })
   }
 
-  private handleMessage(slotIndex: number, message: { type?: string; queryId?: number; shardId?: string; results?: SearchEntry[]; error?: string }) {
+  private handleMessage(message: { type?: string; queryId?: number; shardId?: string; results?: SearchEntry[]; error?: string }) {
     const state = this.current
-    const slot = this.slots[slotIndex]
-    if (!state || !slot || !message) return
+    if (!state || !message) return
     if (message.queryId !== state.queryId || state.finished || state.canceled) return
-    if (slot.inFlight > 0) slot.inFlight -= 1
-    this.dispatchSlot(slot)
     state.done += 1
     if (message.type === 'result') {
       const incoming = Array.isArray(message.results) ? message.results : []
@@ -379,29 +343,40 @@ export class SearchEngine {
     this.finishIfDone()
   }
 
-  private handleWorkerCrash() {
+  private handleWorkerError(worker: Worker, queryId?: number) {
+    for (const [key, value] of this.cachedWorkers) {
+      if (value === worker) this.cachedWorkers.delete(key)
+    }
+    if (this.ephemeralWorkers.has(worker)) {
+      this.ephemeralWorkers.delete(worker)
+      try { worker.terminate() } catch {
+        // 忽略
+      }
+    }
     const state = this.current
     if (!state || state.finished || state.canceled) return
-    // 线程异常时把当前查询剩余任务按失败结束，避免界面一直处于检索状态
-    state.done = state.total
-    state.failed = Math.max(state.failed, 1)
+    if (queryId !== undefined && queryId !== state.queryId) return
+    state.done += 1
+    state.failed += 1
     state.callbacks.onProgress?.({ done: state.done, total: state.total, matched: state.matched, failed: state.failed })
     this.finishIfDone()
   }
 
   cancel() {
-    for (const slot of this.slots) {
-      slot.queue = []
-      slot.inFlight = 0
-      try {
-        slot.worker.postMessage({ type: 'cancel', queryId: this.sequence })
-      } catch {
-        // 忽略
-      }
-    }
     if (this.current) {
       this.current.canceled = true
       this.current = null
+    }
+    for (const worker of this.ephemeralWorkers) {
+      try { worker.terminate() } catch {
+        // 忽略
+      }
+    }
+    this.ephemeralWorkers.clear()
+    for (const worker of this.cachedWorkers.values()) {
+      try { worker.postMessage({ type: 'cancel', queryId: this.sequence }) } catch {
+        // 忽略
+      }
     }
   }
 
@@ -419,30 +394,79 @@ export class SearchEngine {
       callbacks,
     }
     this.current = state
+    this.lastWorkerCount = shards.length
     if (!shards.length) {
       state.finished = true
       callbacks.onProgress?.({ done: 0, total: 0, matched: 0, failed: 0 })
       callbacks.onDone?.({ done: 0, total: 0, matched: 0, failed: 0, canceled: false })
       return
     }
-    if (!this.slots.length) {
+    if (!this.workerUrl) {
       state.canceled = true
       this.current = null
       throw new Error('当前环境不支持 Web Worker')
     }
-    // 固定分片到槽位（重复检索复用轻量索引线程内缓存）；每个线程并发请求若干分片
-    shards.forEach((shard, index) => {
-      const slot = this.slots[index % this.slots.length]!
-      slot.queue.push({
+    // 每个索引分片启动一个独立 Worker 线程，不限制线程数量
+    shards.forEach((shard) => {
+      const payload = {
+        type: 'search',
         queryId,
         shard,
         mode: params.mode,
         tokens: params.tokens,
         filters: params.filters,
         cache: params.cache,
-      })
+      }
+      if (params.cache) {
+        let worker = this.cachedWorkers.get(shard.id)
+        if (!worker) {
+          try {
+            worker = this.createWorker()
+          } catch {
+            state.done += 1
+            state.failed += 1
+            return
+          }
+          this.cachedWorkers.set(shard.id, worker)
+          worker.onmessage = (event) => this.handleMessage(event.data)
+          worker.onerror = () => this.handleWorkerError(worker!)
+        }
+        try {
+          worker.postMessage(payload)
+        } catch {
+          this.handleWorkerError(worker, queryId)
+        }
+      } else {
+        let worker: Worker
+        try {
+          worker = this.createWorker()
+        } catch {
+          state.done += 1
+          state.failed += 1
+          return
+        }
+        this.ephemeralWorkers.add(worker)
+        worker.onmessage = (event) => {
+          try {
+            this.handleMessage(event.data)
+          } finally {
+            try { worker.terminate() } catch {
+              // 忽略
+            }
+            this.ephemeralWorkers.delete(worker)
+          }
+        }
+        worker.onerror = () => {
+          this.handleWorkerError(worker, queryId)
+        }
+        try {
+          worker.postMessage(payload)
+        } catch {
+          this.handleWorkerError(worker, queryId)
+        }
+      }
     })
-    for (const slot of this.slots) this.dispatchSlot(slot)
-    callbacks.onProgress?.({ done: 0, total: shards.length, matched: 0, failed: 0 })
+    callbacks.onProgress?.({ done: state.done, total: shards.length, matched: 0, failed: state.failed })
+    this.finishIfDone()
   }
 }

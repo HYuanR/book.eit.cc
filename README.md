@@ -64,7 +64,7 @@ scripts/build.mjs              # 生成 dist/ 资源站产物
 - 全站保持 **SPA** 导航：`app/plugins/chapter-links.client.ts` 在捕获阶段拦截章节链接点击，立即启动上述流式浮层并调用 Nuxt Router 切换路由，因此既有 SPA 体验又不等待 `_payload.json`/路由 JS 才显示正文；直开/刷新章节页由内联引导脚本处理。静态产物不包含 `/api`、`/downloads`、封面目录、正文或 `resources.json`。
 - 阅读器支持插图：章节 Markdown 可用 `![说明](images/xxx.webp)`，前端基于章节 Markdown 地址解析相对路径为 `bres.eit.cc` 绝对 URL，为图片添加懒加载与 zreader 点击放大标记；构建期与阅读器均支持显示。资源站封面与章节插图统一为 **WebP**。
 - 由于正文字符串不在预渲染 HTML 中，章节页的正文 SEO 会弱于纯静态模式（标题、描述、canonical、JSON-LD、sitemap 仍保留）；这是为了保证书站零正文、资源与展示彻底分离。
-- 运行时请求：章节正文、封面、全书下载、搜索分片均直接指向资源站；搜索页通过 `app/utils/searchEngine.ts` 创建最多 6 个 Web Worker 线程池，按 `search-manifest.json` 并行请求分片索引并逐片返回命中结果（有什么就先显示什么，不再等待整个索引下载完成）。模糊/精确搜索使用轻量分片（约 5 MB，17 片），深度搜索使用全文分片（约 70 MB，约 189 片），每线程并发请求若干分片并优先输出先到达结果；轻量分片在 Worker 内缓存，重复搜索即时完成。搜索结果链接携带 `?q=关键词`，进入章节后自动滚动到匹配段落并高亮锁定（`.reader-search-hit`）。
+- 运行时请求：章节正文、封面、全书下载、搜索分片均直接指向资源站；搜索页通过 `app/utils/searchEngine.ts` 为**每个分片创建一个独立 Web Worker 线程，不设线程数量上限**，按 `search-manifest.json` 并行请求分片索引并逐片返回命中结果（有什么就先显示什么，不再等待整个索引下载完成）。模糊/精确搜索使用轻量分片（约 5 MB，17 片 → 17 个常驻线程，线程内缓存分片），深度搜索使用全文分片（约 70 MB，约 189 片 → 每个分片独立临时线程，完成即回收）；搜索结果链接携带 `?q=关键词`，进入章节后自动滚动到匹配段落并高亮锁定（`.reader-search-hit`）。
 - 兼容旧资源站：如果资源站没有 `search-manifest.json` 分片清单，则自动回退到 `search-index-lite.json` / `search-index.json` 单文件。
 - 多个资源站：在 `config/resource-sites.json` 的 `sites` 数组增加仓库/域名即可；每个资源站需遵循 `book-resource-site/v1` 契约（根目录 `site.json`，提供目录、清单、正文、封面、下载、搜索索引路径）。
 
