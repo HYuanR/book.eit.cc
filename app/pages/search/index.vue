@@ -192,6 +192,28 @@ watch(
   { deep: true, immediate: true },
 )
 
+function restoreQueryFromRoute() {
+  if (query.value.trim()) return
+  const params = route.query
+  const keyword = typeof params.q === 'string' ? params.q : ''
+  if (!keyword) return
+  query.value = keyword
+  const urlMode = typeof params.mode === 'string' ? params.mode : ''
+  if (urlMode === 'exact' || urlMode === 'deep' || urlMode === 'fuzzy') mode.value = urlMode
+  filters.category = typeof params.category === 'string' ? params.category : filters.category
+  filters.author = typeof params.author === 'string' ? params.author : filters.author
+  filters.tag = typeof params.tag === 'string' ? params.tag : filters.tag
+  filters.year = typeof params.year === 'string' ? params.year : filters.year
+  filters.minRating = Number(params.minRating ?? filters.minRating) || 0
+  filters.language = typeof params.language === 'string' ? params.language : filters.language
+}
+
+if (import.meta.client) {
+  router.isReady().then(() => {
+    restoreQueryFromRoute()
+  })
+}
+
 onBeforeUnmount(() => {
   if (debounceTimer) clearTimeout(debounceTimer)
   if (urlSyncTimer) clearTimeout(urlSyncTimer)
