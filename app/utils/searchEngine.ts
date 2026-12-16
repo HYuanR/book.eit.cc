@@ -125,10 +125,10 @@ function hasAsciiLetter(token) {
 function matchesQuery(entry, mode, tokens) {
   if (!tokens || !tokens.length) return false;
   if (mode === 'fuzzy') {
-    return tokens.every((token) => fuzzyTitle(entry.title, token));
+    return tokens.every((token) => fuzzyTitle(entry.title, token) || fuzzyTitle(entry.bookTitle || '', token));
   }
   if (mode === 'exact') {
-    const metaParts = [entry.title, entry.description].concat(entry.highlights || []);
+    const metaParts = [entry.bookTitle || '', entry.title, entry.description].concat(entry.highlights || []);
     if (tokens.some(hasAsciiLetter)) {
       const haystack = metaParts.join(' ').toLowerCase();
       return tokens.every((token) => haystack.includes(token));
@@ -144,7 +144,7 @@ function matchesQuery(entry, mode, tokens) {
     return true;
   }
   // 深度搜索：逐字段匹配，不再 join 整章内容后再 lowercase 复制整段正文
-  const metaParts = [entry.title, entry.description]
+  const metaParts = [entry.bookTitle || '', entry.title, entry.description]
     .concat(entry.highlights || [], entry.comments || []);
   const content = entry.content || '';
   let metaLower = null;

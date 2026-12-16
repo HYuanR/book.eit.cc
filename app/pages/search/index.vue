@@ -15,7 +15,7 @@ const router = useRouter()
 const config = useResources()
 
 const searchModes: Array<{ value: SearchMode; label: string; hint: string }> = [
-  { value: 'fuzzy', label: '模糊搜索', hint: '按章节标题进行模糊匹配' },
+  { value: 'fuzzy', label: '模糊搜索', hint: '按书名、章节标题进行模糊匹配' },
   { value: 'exact', label: '精确搜索', hint: '匹配章节标题、简介与精选内容' },
   { value: 'deep', label: '深度搜索', hint: '扫描标题、简介、精选内容与全文（预留评论检索）' },
 ]
@@ -450,8 +450,8 @@ usePageSeo({
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span v-if="entry.label" class="chapter-list-label">{{ entry.label }}</span>
-              <span v-html="highlight(entry.title)" />
+              <span v-if="entry.label && entry.title !== '正文'" class="chapter-list-label">{{ entry.label }}</span>
+              <span v-html="highlight(entry.title === '正文' ? entry.bookTitle : entry.title)" />
             </a>
           </h2>
           <p class="search-result-meta">
