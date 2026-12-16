@@ -27,7 +27,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const cacheDir = getResourceCacheDir()
 const fullContent = process.argv.includes('--full')
 const metaOnly = !fullContent
-const concurrency = Math.max(1, Number(process.env.SYNC_RESOURCE_CONCURRENCY || 12))
+const concurrency = Math.max(1, Number(process.env.SYNC_RESOURCE_CONCURRENCY || 24))
 const overrideBase = process.env.RESOURCE_BASE_OVERRIDE || ''
 
 function readJson(file) {
