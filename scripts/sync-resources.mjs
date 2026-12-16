@@ -38,16 +38,27 @@ function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true })
 }
 
-async function fetchWithRetry(url, as = 'text', attempts = 5) {
+async function fetchWithRetry(url, as = 'text', attempts = 8) {
   let lastErr
   for (let i = 0; i < attempts; i++) {
     try {
       const res = await fetch(url, { headers: { 'Cache-Control': 'no-cache' } })
-      if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`)
+      if (!res.ok) {
+        const error = new Error(`HTTP ${res.status} ${url}`)
+        error.status = res.status
+        const retryAfter = Number(res.headers.get('retry-after'))
+        if (Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfterMs = retryAfter * 1000
+        throw error
+      }
       return as === 'json' ? await res.json() : await res.text()
     } catch (error) {
       lastErr = error
-      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 800 * (i + 1)))
+      if (i < attempts - 1) {
+        const rateLimited = error && (error.status === 429 || error.status === 503)
+        const baseDelay = rateLimited ? 1500 * 2 ** i : 800 * (i + 1)
+        const delay = Math.min(30000, Math.max(baseDelay, error?.retryAfterMs || 0)) + Math.floor(Math.random() * 400)
+        await new Promise((r) => setTimeout(r, delay))
+      }
     }
   }
   throw lastErr
@@ -115,6 +126,7 @@ async function main() {
       schemaVersion: siteMeta.schemaVersion || 1,
       contract: siteMeta.contract,
       catalogUrl,
+      libraryUrl: siteMeta.libraryUrl ? resolveUrl(base, siteMeta.libraryUrl) : '',
       resourcesUrl: resourceUrl,
       searchLiteUrl: resolveUrl(base, siteMeta.searchLiteUrl || '/api/search-index-lite.json'),
       searchIndexUrl: resolveUrl(base, siteMeta.searchIndexUrl || '/api/search-index.json'),
@@ -148,11 +160,29 @@ async function main() {
       }
     })
 
-    const manifests = await runPool(manifestRequests, async ({ id, manifestUrl }) => {
-      const manifest = await fetchWithRetry(manifestUrl, 'json')
-      if (manifest.id !== id) throw new Error(`Manifest id mismatch for ${id}`)
-      return manifest
-    })
+    // 优先使用资源站的打包清单（library.json）一次请求同步全部元数据；缺失时回退逐个清单拉取
+    let manifests = null
+    if (resolvedSite.libraryUrl) {
+      try {
+        const bundle = await fetchWithRetry(resolvedSite.libraryUrl, 'json', 6)
+        if (Array.isArray(bundle)) {
+          const byId = new Map(bundle.map((item) => [item && item.id, item]))
+          if (manifestRequests.every(({ id }) => byId.has(id))) {
+            manifests = manifestRequests.map(({ id }) => byId.get(id))
+          }
+        }
+        if (!manifests) console.warn(`[sync-resources] ${resolvedSite.id}: library bundle incomplete, falling back to per-book manifests`)
+      } catch (error) {
+        console.warn(`[sync-resources] ${resolvedSite.id}: library bundle unavailable (${error.message}), falling back to per-book manifests`)
+      }
+    }
+    if (!manifests) {
+      manifests = await runPool(manifestRequests, async ({ id, manifestUrl }) => {
+        const manifest = await fetchWithRetry(manifestUrl, 'json')
+        if (manifest.id !== id) throw new Error(`Manifest id mismatch for ${id}`)
+        return manifest
+      }, Math.min(concurrency, 8))
+    }
 
     for (let manifestIndex = 0; manifestIndex < manifestRequests.length; manifestIndex++) {
       const { summary, id } = manifestRequests[manifestIndex]
