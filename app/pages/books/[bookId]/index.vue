@@ -168,9 +168,9 @@ async function downloadWholeBook() {
         <p class="book-detail-desc">{{ currentBook.description }}</p>
 
         <div class="book-detail-actions">
-          <NuxtLink v-if="firstChapterHref" class="btn btn-primary" :to="firstChapterHref">
+          <a v-if="firstChapterHref" class="btn btn-primary" :href="firstChapterHref">
             {{ page.startReading }}
-          </NuxtLink>
+          </a>
           <a
             v-if="downloadUrl"
             class="btn"
@@ -215,12 +215,12 @@ async function downloadWholeBook() {
           </summary>
           <ol class="chapter-list">
             <li v-for="chapter in visibleChapters(group)" :key="chapter.slug">
-              <NuxtLink :to="chapterHref(chapter.slug)">
+              <a :href="chapterHref(chapter.slug)">
                 <span class="chapter-list-title">
                   <span v-if="chapter.label" class="chapter-list-label">{{ chapter.label }}</span>
                   <span>{{ chapter.title }}</span>
                 </span>
-              </NuxtLink>
+              </a>
             </li>
           </ol>
 

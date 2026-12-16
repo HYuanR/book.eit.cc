@@ -17,6 +17,25 @@ export interface FetchChapterOptions {
   onPartial?: (html: string, info: ChapterStreamInfo) => void
 }
 
+interface ChapterBootState {
+  url: string
+  markdown: string
+  loaded: number
+  total: number | null
+  done: boolean
+  error: string | null
+  used?: boolean
+  overlay?: HTMLElement | null
+  subscribe: (listener: () => void) => () => void
+  close?: () => void
+}
+
+declare global {
+  interface Window {
+    __chapterBoot?: ChapterBootState
+  }
+}
+
 export function resolveChapterSourceUrl(book: Pick<BookManifest, 'id' | 'resourceSite'>, slug: string) {
   const site = RESOURCE_SITES.find((item) => item.id === book.resourceSite?.id)
     || RESOURCE_SITES.find((item) => item.baseUrl === book.resourceSite?.baseUrl)
@@ -63,12 +82,84 @@ function sanitizeHtml(html: string) {
   return doc.body.innerHTML
 }
 
+function stablePrefix(markdown: string) {
+  const cut = markdown.lastIndexOf('\n') + 1
+  return cut > 0 ? markdown.slice(0, cut) : ''
+}
+
+async function consumeBootStream(
+  sourceUrl: string,
+  boot: ChapterBootState,
+  options: FetchChapterOptions,
+) {
+  const { marked } = await import('marked')
+  const render = async (markdown: string) => {
+    const rawHtml = await marked.parse(markdown, { async: false, gfm: true, breaks: false })
+    return sanitizeHtml(String(rawHtml))
+  }
+
+  return new Promise<RuntimeChapterContent>((resolve, reject) => {
+    let finished = false
+    let lastRenderAt = 0
+    let latestHtml = ''
+    let unsub = () => {}
+    let chain = Promise.resolve()
+
+    const finish = (error?: Error) => {
+      if (finished) return
+      finished = true
+      unsub()
+      if (error) {
+        reject(error)
+      } else {
+        resolve({ html: latestHtml, toc: [], contentHash: hashString(latestHtml), sourceUrl })
+      }
+    }
+
+    const handle = () => {
+      chain = chain.then(async () => {
+        if (finished) return
+        if (boot.error) {
+          finish(new Error(boot.error))
+          return
+        }
+        if (boot.done) {
+          latestHtml = await render(boot.markdown)
+          options.onPartial?.(latestHtml, { loaded: boot.loaded, total: boot.total })
+          finish()
+          return
+        }
+        const now = performance.now()
+        if (now - lastRenderAt < 80) return
+        const prefix = stablePrefix(boot.markdown)
+        if (!prefix) return
+        lastRenderAt = now
+        latestHtml = await render(prefix)
+        options.onPartial?.(latestHtml, { loaded: boot.loaded, total: boot.total })
+      }).catch((error) => finish(error instanceof Error ? error : new Error(String(error))))
+    }
+
+    unsub = boot.subscribe(handle)
+    handle()
+  })
+}
+
 export async function fetchChapterContent(
   book: Pick<BookManifest, 'id' | 'resourceSite'>,
   slug: string,
   options: FetchChapterOptions = {},
 ): Promise<RuntimeChapterContent> {
   const sourceUrl = resolveChapterSourceUrl(book, slug)
+
+  // 复用页内联引导脚本已经启动的流式请求，避免重复请求和二次等待
+  if (typeof window !== 'undefined') {
+    const boot = window.__chapterBoot
+    if (boot && boot.url === sourceUrl && !boot.used) {
+      boot.used = true
+      return consumeBootStream(sourceUrl, boot, options)
+    }
+  }
+
   const markedPromise = import('marked')
   const response = await fetch(sourceUrl, {
     headers: { Accept: 'text/markdown,text/plain,*/*' },

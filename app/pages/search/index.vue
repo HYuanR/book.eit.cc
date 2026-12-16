@@ -410,10 +410,10 @@ usePageSeo({
       <section v-if="visibleResults.length" class="search-results" aria-label="搜索结果">
         <article v-for="entry in visibleResults" :key="`${entry.bookId}-${entry.slug}`" class="search-result">
           <h2 class="search-result-title">
-            <NuxtLink :to="`/books/${entry.bookId}/${entry.slug}/`">
+            <a :href="`/books/${entry.bookId}/${entry.slug}/`">
               <span v-if="entry.label" class="chapter-list-label">{{ entry.label }}</span>
               <span v-html="highlight(entry.title)" />
-            </NuxtLink>
+            </a>
           </h2>
           <p class="search-result-meta">
             <NuxtLink :to="`/books/${entry.bookId}/`">{{ entry.bookTitle }}</NuxtLink>

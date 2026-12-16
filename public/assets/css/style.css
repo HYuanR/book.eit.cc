@@ -1470,6 +1470,21 @@ p {
   margin-top: 0.75rem;
 }
 
+.chapter-early-reader {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.chapter-early-pending {
+  white-space: pre-wrap;
+}
+
+.chapter-early-pending:empty {
+  display: none;
+}
+
 /* ===== 页脚 ===== */
 .site-footer {
   padding-top: clamp(1.5rem, 4vw, 2.25rem);

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { BookManifest } from '~/composables/useBook'
 import type { RuntimeChapterContent } from '~/utils/chapterContent'
-import { fetchChapterContent } from '~/utils/chapterContent'
+import { fetchChapterContent, resolveChapterSourceUrl } from '~/utils/chapterContent'
+import { CHAPTER_EARLY_BOOT_SCRIPT } from '~/utils/chapterBoot'
 import { downloadRemoteFile } from '~/utils/download'
 
 definePageMeta({ layout: false })
@@ -39,6 +40,7 @@ const { book: bookMeta, books } = useBookCatalog(currentBook)
 const { theme, setTheme } = useTheme()
 const bookHref = `/books/${currentBook.id}/`
 const pagePath = `/books/${currentBook.id}/${currentChapter.slug}/`
+const chapterSourceUrl = resolveChapterSourceUrl(currentBook, currentChapter.slug)
 
 const { url } = usePageSeo({
   title: displayTitle,
@@ -47,6 +49,12 @@ const { url } = usePageSeo({
 })
 
 useHead({
+  bodyAttrs: {
+    'data-chapter-source': chapterSourceUrl,
+    'data-chapter-title': displayTitle,
+    'data-book-href': bookHref,
+    'data-book-title': currentBook.title,
+  },
   script: [
     {
       type: 'application/ld+json',
@@ -63,6 +71,12 @@ useHead({
           author: bookMeta.authors.map((name) => ({ '@type': 'Person', name })),
         },
       }),
+    },
+    {
+      key: 'chapter-early-boot',
+      type: 'text/javascript',
+      tagPosition: 'bodyClose',
+      innerHTML: CHAPTER_EARLY_BOOT_SCRIPT,
     },
   ],
 })
@@ -91,6 +105,16 @@ function handleReaderFailed() {
   readerFailed.value = true
 }
 
+function closeEarlyReader() {
+  if (typeof window === 'undefined') return
+  const boot = window.__chapterBoot
+  const overlay = document.getElementById('chapter-early-reader')
+  const scrollTop = overlay instanceof HTMLElement ? overlay.scrollTop : 0
+  if (overlay) overlay.remove()
+  boot?.close?.()
+  if (scrollTop > 0) window.scrollTo(0, scrollTop)
+}
+
 async function loadChapterContent() {
   contentLoading.value = true
   contentError.value = false
@@ -108,11 +132,13 @@ async function loadChapterContent() {
         if (readerReady.value) return
         partialHtml.value = html
         contentProgress.value = info
+        if (html) nextTick(() => closeEarlyReader())
       },
     })
   } catch (error) {
     console.error('[Chapter] 章节正文加载失败', error)
     contentError.value = true
+    closeEarlyReader()
     endLoading('reader')
   } finally {
     contentLoading.value = false
@@ -120,6 +146,7 @@ async function loadChapterContent() {
 }
 
 function retryLoad() {
+  closeEarlyReader()
   loadChapterContent()
 }
 
@@ -139,7 +166,10 @@ onMounted(() => {
 })
 
 watch([readerReady, readerFailed], ([ready, failed]) => {
-  if (ready || failed) endLoading('reader')
+  if (ready || failed) {
+    closeEarlyReader()
+    endLoading('reader')
+  }
 })
 
 function handleThemeChange(mode: 'light' | 'dark') {
@@ -186,6 +216,7 @@ function downloadChapter() {
 
 onBeforeUnmount(() => {
   if (copyTimer) clearTimeout(copyTimer)
+  closeEarlyReader()
   endLoading('reader')
 })
 </script>
