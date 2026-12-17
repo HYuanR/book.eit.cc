@@ -61,6 +61,18 @@
       "name": "bres10 资源站",
       "baseUrl": "https://bres10.eit.cc",
       "enabled": true
+    },
+    {
+      "id": "bres11",
+      "name": "bres11 资源站",
+      "baseUrl": "https://bres11.eit.cc",
+      "enabled": true
+    },
+    {
+      "id": "bres12",
+      "name": "bres12 资源站",
+      "baseUrl": "https://bres12.eit.cc",
+      "enabled": true
     }
   ]
 }
