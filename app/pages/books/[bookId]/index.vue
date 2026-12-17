@@ -3,6 +3,7 @@ import type { BookManifest } from '~/composables/useBook'
 import { formatChapterCount } from '~/composables/useBook'
 import { resolveChapterSourceUrl } from '~/utils/chapterContent'
 import { downloadRemoteFile } from '~/utils/download'
+import { trackUmamiEvent } from '~/utils/analytics'
 
 const route = useRoute()
 const config = useResources()
@@ -91,7 +92,19 @@ onMounted(() => {
   narrowMediaQuery = window.matchMedia('(max-width: 40rem)')
   isNarrowScreen.value = narrowMediaQuery.matches
   narrowMediaQuery.addEventListener('change', handleNarrowChange)
+  trackUmamiEvent('book_view', {
+    book: currentBook.title,
+    bookId: currentBook.id,
+    category: currentBook.category || '',
+  })
 })
+
+function trackStartReading() {
+  trackUmamiEvent('start_read', {
+    book: currentBook.title,
+    bookId: currentBook.id,
+  })
+}
 
 onBeforeUnmount(() => {
   narrowMediaQuery?.removeEventListener('change', handleNarrowChange)
@@ -129,6 +142,10 @@ function loadMoreChapters(group: ChapterGroup) {
 const downloadUrl = computed(() => currentBook.downloadUrl || '')
 async function downloadWholeBook() {
   if (!downloadUrl.value) return
+  trackUmamiEvent('download_book', {
+    book: currentBook.title,
+    bookId: currentBook.id,
+  })
   await downloadRemoteFile(downloadUrl.value, `${currentBook.title}.txt`)
 }
 </script>
@@ -188,6 +205,7 @@ async function downloadWholeBook() {
             :data-chapter-title="chapterTitle(firstChapter)"
             :data-book-title="currentBook.title"
             :data-book-href="`/books/${currentBook.id}/`"
+            @click="trackStartReading"
           >
             {{ page.startReading }}
           </NuxtLink>

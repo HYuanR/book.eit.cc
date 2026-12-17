@@ -4,6 +4,7 @@ import type { RuntimeChapterContent } from '~/utils/chapterContent'
 import { fetchChapterContent, resolveChapterSourceUrl } from '~/utils/chapterContent'
 import { CHAPTER_EARLY_BOOT_SCRIPT } from '~/utils/chapterBoot'
 import { downloadRemoteFile } from '~/utils/download'
+import { trackUmamiEvent } from '~/utils/analytics'
 
 definePageMeta({
   layout: false,
@@ -39,6 +40,14 @@ const currentChapter = chapter
 const displayTitle = currentChapter.label
   ? `${currentChapter.label} ${currentChapter.title}`
   : currentChapter.title
+
+onMounted(() => {
+  trackUmamiEvent('chapter_view', {
+    book: currentBook.title,
+    bookId: currentBook.id,
+    chapter: displayTitle,
+  })
+})
 
 const { book: bookMeta, books } = useBookCatalog(currentBook)
 const { theme, setTheme } = useTheme()
