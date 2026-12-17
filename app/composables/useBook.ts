@@ -14,6 +14,8 @@ export interface BookManifest {
   id: string
   title: string
   author: string
+  authorRole?: string
+  translator?: string
   description: string
   cover?: string
   tags?: string[]

@@ -45,6 +45,9 @@ useHead({
           '@type': 'Person',
           name: currentBook.author,
         },
+        ...(currentBook.translator
+          ? { translator: { '@type': 'Person', name: currentBook.translator } }
+          : {}),
         description: currentBook.description,
         url,
         inLanguage: config.site.lang,
@@ -160,7 +163,11 @@ async function downloadWholeBook() {
         </p>
         <h1>{{ currentBook.title }}</h1>
         <p v-if="currentBook.author" class="book-detail-author">
-          {{ currentBook.author }} 著
+          {{ currentBook.author }}{{ currentBook.authorRole ? ` ${currentBook.authorRole}` : ' 著' }}
+          <template v-if="currentBook.translator">
+            <span class="eyebrow-sep">·</span>
+            {{ currentBook.translator }} 译
+          </template>
           <span v-if="currentBook.rating" class="book-detail-rating">★ {{ currentBook.rating.toFixed(1) }}</span>
         </p>
 
