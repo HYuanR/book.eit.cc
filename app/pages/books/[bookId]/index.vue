@@ -2,7 +2,7 @@
 import type { BookManifest } from '~/composables/useBook'
 import { formatChapterCount } from '~/composables/useBook'
 import { resolveChapterSourceUrl } from '~/utils/chapterContent'
-import { downloadRemoteFile } from '~/utils/download'
+import { downloadBookAsTxt } from '~/utils/download'
 import { trackUmamiEvent } from '~/utils/analytics'
 
 const route = useRoute()
@@ -132,14 +132,14 @@ function loadMoreChapters(group: ChapterGroup) {
   visibleCounts[key] = getVisibleCount(group) + LOAD_MORE_STEP
 }
 
-const downloadUrl = computed(() => currentBook.downloadUrl || '')
+const canDownload = computed(() => currentBook.chapters.length > 0)
 async function downloadWholeBook() {
-  if (!downloadUrl.value) return
+  if (!canDownload.value) return
   trackUmamiEvent('download_book', {
     book: currentBook.title,
     bookId: currentBook.id,
   })
-  await downloadRemoteFile(downloadUrl.value, `${currentBook.title}.txt`)
+  await downloadBookAsTxt(currentBook, (slug) => chapterSourceHref(slug))
 }
 </script>
 
@@ -203,9 +203,9 @@ async function downloadWholeBook() {
             {{ page.startReading }}
           </NuxtLink>
           <a
-            v-if="downloadUrl"
+            v-if="canDownload"
             class="btn"
-            :href="downloadUrl"
+            href="#"
             :download="`${currentBook.title}.txt`"
             @click.prevent="downloadWholeBook"
           >

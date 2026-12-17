@@ -3,7 +3,7 @@ import type { BookManifest } from '~/composables/useBook'
 import type { RuntimeChapterContent } from '~/utils/chapterContent'
 import { fetchChapterContent, resolveChapterSourceUrl } from '~/utils/chapterContent'
 import { CHAPTER_EARLY_BOOT_SCRIPT } from '~/utils/chapterBoot'
-import { downloadRemoteFile } from '~/utils/download'
+import { downloadBookAsTxt } from '~/utils/download'
 import { trackUmamiEvent } from '~/utils/analytics'
 
 definePageMeta({
@@ -106,7 +106,7 @@ const copied = ref(false)
 const { begin: beginLoading, end: endLoading } = useTopLoading()
 let copyTimer: ReturnType<typeof setTimeout> | null = null
 
-const downloadUrl = computed(() => currentBook.downloadUrl || '')
+const canDownload = computed(() => currentBook.chapters.length > 0)
 const searchQuery = computed(() => String(route.query.q ?? '').trim())
 let searchHitTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -220,8 +220,12 @@ function retryLoad() {
 }
 
 async function downloadWholeBook() {
-  if (!downloadUrl.value) return
-  await downloadRemoteFile(downloadUrl.value, `${currentBook.title}.txt`)
+  if (!canDownload.value) return
+  trackUmamiEvent('download_book', {
+    book: currentBook.title,
+    bookId: currentBook.id,
+  })
+  await downloadBookAsTxt(currentBook, (slug) => resolveChapterSourceUrl(currentBook, slug))
 }
 
 onMounted(() => {
@@ -364,9 +368,9 @@ onBeforeUnmount(() => {
         </svg>
       </button>
       <a
-        v-if="downloadUrl"
+        v-if="canDownload"
         class="reader-tool-btn"
-        :href="downloadUrl"
+        href="#"
         :download="`${currentBook.title}.txt`"
         title="下载全书"
         aria-label="下载全书"
