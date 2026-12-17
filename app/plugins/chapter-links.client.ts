@@ -1,5 +1,6 @@
 import '~/utils/chapterBootCore.js'
 import { RESOURCE_SITES } from '~/composables/useResources'
+import { trackUmamiEvent } from '~/utils/analytics'
 
 interface ChapterBootOptions {
   url?: string
@@ -58,6 +59,10 @@ export default defineNuxtPlugin(() => {
       || (anchor.textContent || '').trim().replace(/^(上一章|下一章)\s*/, '')
     const bookTitle = anchor.dataset.bookTitle || ''
     const bookHref = anchor.dataset.bookHref || `/books/${bookId}/`
+
+    if (anchor.hasAttribute('data-start-reading')) {
+      trackUmamiEvent('start_read', { book: bookTitle, bookId })
+    }
 
     // 点击章节链接立即开始流式请求正文并显示首屏，同时用 SPA 方式切换路由
     window.__startChapterBoot?.({ url: sourceUrl, title, bookTitle, bookHref })

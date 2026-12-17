@@ -99,13 +99,6 @@ onMounted(() => {
   })
 })
 
-function trackStartReading() {
-  trackUmamiEvent('start_read', {
-    book: currentBook.title,
-    bookId: currentBook.id,
-  })
-}
-
 onBeforeUnmount(() => {
   narrowMediaQuery?.removeEventListener('change', handleNarrowChange)
 })
@@ -205,7 +198,7 @@ async function downloadWholeBook() {
             :data-chapter-title="chapterTitle(firstChapter)"
             :data-book-title="currentBook.title"
             :data-book-href="`/books/${currentBook.id}/`"
-            @click="trackStartReading"
+            data-start-reading
           >
             {{ page.startReading }}
           </NuxtLink>
