@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BookManifest } from '~/composables/useBook'
+import { formatChapterCount } from '~/composables/useBook'
 import { resolveChapterSourceUrl } from '~/utils/chapterContent'
 import { downloadRemoteFile } from '~/utils/download'
 
@@ -193,14 +194,14 @@ async function downloadWholeBook() {
             下载全书
           </a>
           <span class="book-detail-count">
-            共 {{ currentBook.chapters.length }} 章<template v-if="currentBook.language === 'en'"> · 英文</template>
+            {{ currentBook.chapters.length <= 1 ? '全文' : `共 ${currentBook.chapters.length} 章` }}<template v-if="currentBook.language === 'en'"> · 英文</template>
           </span>
         </div>
       </div>
     </section>
 
     <section v-if="currentBook.chapters.length" class="book-chapters">
-      <h2>{{ page.chaptersTitle }}</h2>
+      <h2>{{ currentBook.chapters.length <= 1 ? '全文' : page.chaptersTitle }}</h2>
 
       <div class="chapter-groups">
         <details
@@ -210,8 +211,8 @@ async function downloadWholeBook() {
           :open="!group.part"
         >
           <summary class="chapter-group-summary">
-            <span class="chapter-group-name">{{ group.part || page.chaptersTitle }}</span>
-            <span class="chapter-group-count">{{ group.chapters.length }} 章</span>
+            <span class="chapter-group-name">{{ group.part || (currentBook.chapters.length <= 1 ? '全文' : page.chaptersTitle) }}</span>
+            <span v-if="group.chapters.length > 1" class="chapter-group-count">{{ formatChapterCount(group.chapters.length) }}</span>
             <svg
               class="chapter-group-chevron"
               viewBox="0 0 24 24"
@@ -236,7 +237,7 @@ async function downloadWholeBook() {
               >
                 <span class="chapter-list-title">
                   <span v-if="chapter.label" class="chapter-list-label">{{ chapter.label }}</span>
-                  <span>{{ chapter.title }}</span>
+                  <span v-if="!(currentBook.chapters.length <= 1 && chapter.title === '正文')">{{ chapter.title }}</span>
                 </span>
               </NuxtLink>
             </li>

@@ -77,3 +77,7 @@ export function useBookCatalog(book: BookManifest) {
     books: [meta],
   }
 }
+
+export function formatChapterCount(count: number) {
+  return count <= 1 ? '全文' : `${count} 章`
+}
