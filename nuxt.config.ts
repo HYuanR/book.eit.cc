@@ -77,6 +77,15 @@ export default defineNuxtConfig({
   // 页面切换不使用淡入淡出，直接即时切换
   app: {
     pageTransition: false,
+    head: {
+      script: [
+        {
+          src: 'https://cloud.umami.is/script.js',
+          defer: true,
+          'data-website-id': '935b2942-55e8-4700-a6af-0e9187ef207a',
+        },
+      ],
+    },
   },
   experimental: {
     prerenderErrorPages: [404],
