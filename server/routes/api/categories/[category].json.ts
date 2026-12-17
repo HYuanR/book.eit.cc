@@ -1,8 +1,10 @@
 import { loadBooks, toBookSummary } from '../../../utils/library'
 
+const PAGE_SIZE = 24
+
 export default defineEventHandler((event) => {
-  const pathname = getRequestURL(event).pathname
-  const match = pathname.match(/^\/api\/categories\/([^/]+)\.json$/)
+  const url = getRequestURL(event)
+  const match = url.pathname.match(/^\/api\/categories\/([^/]+)\.json$/)
   if (!match) {
     throw createError({ statusCode: 404, statusMessage: 'Category Not Found' })
   }
@@ -11,11 +13,19 @@ export default defineEventHandler((event) => {
   if (!filtered.length) {
     throw createError({ statusCode: 404, statusMessage: 'Category Not Found' })
   }
+  const page = Math.max(1, Number(url.searchParams.get('page')) || 1)
+  const total = filtered.length
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const slice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
   setResponseHeader(event, 'content-type', 'application/json; charset=utf-8')
   return {
     category,
-    total: filtered.length,
-    books: filtered.map((book) => {
+    total,
+    page: safePage,
+    pageSize: PAGE_SIZE,
+    totalPages,
+    books: slice.map((book) => {
       const summary = toBookSummary(book)
       return {
         id: summary.id,
