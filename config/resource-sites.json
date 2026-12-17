@@ -7,6 +7,30 @@
       "name": "bres 资源站",
       "baseUrl": "https://bres.eit.cc",
       "enabled": true
+    },
+    {
+      "id": "bres2",
+      "name": "bres2 资源站",
+      "baseUrl": "https://bres2.eit.cc",
+      "enabled": true
+    },
+    {
+      "id": "bres3",
+      "name": "bres3 资源站",
+      "baseUrl": "https://bres3.eit.cc",
+      "enabled": true
+    },
+    {
+      "id": "bres4",
+      "name": "bres4 资源站",
+      "baseUrl": "https://bres4.eit.cc",
+      "enabled": true
+    },
+    {
+      "id": "bres5",
+      "name": "bres5 资源站",
+      "baseUrl": "https://bres5.eit.cc",
+      "enabled": true
     }
   ]
 }

@@ -371,13 +371,15 @@ export function loadSearchShards(mode: SearchMode) {
 }
 
 export class SearchEngine {
-  /** 当前/最近一次检索实际启动的线程数（每个分片一个独立 Worker，不设上限） */
+  /** 当前/最近一次检索使用的并发线程数（按分片队列调度，设有并发上限） */
   lastWorkerCount = 0
   private workerUrl: string | null = null
   private sequence = 0
   private current: SearchState | null = null
-  // 轻量索引分片 Worker 常驻以缓存已解析分片；每个分片对应一个独立线程
-  private cachedWorkers = new Map<string, Worker>()
+  // 轻量索引分片使用的常驻 Worker 池（线程内缓存已解析分片，跨检索复用）
+  private cachedPool: Worker[] = []
+  private cachedIdle: Worker[] = []
+  private wakeDispatch: (() => void) | null = null
   // 全文分片用一次性 Worker，结果返回或取消后立即终止释放内存
   private ephemeralWorkers = new Set<Worker>()
 
@@ -425,9 +427,8 @@ export class SearchEngine {
   }
 
   private handleWorkerError(worker: Worker, queryId?: number) {
-    for (const [key, value] of this.cachedWorkers) {
-      if (value === worker) this.cachedWorkers.delete(key)
-    }
+    const cachedIndex = this.cachedPool.indexOf(worker)
+    if (cachedIndex >= 0) this.cachedPool.splice(cachedIndex, 1)
     if (this.ephemeralWorkers.has(worker)) {
       this.ephemeralWorkers.delete(worker)
       try { worker.terminate() } catch {
@@ -454,11 +455,7 @@ export class SearchEngine {
       }
     }
     this.ephemeralWorkers.clear()
-    for (const worker of this.cachedWorkers.values()) {
-      try { worker.postMessage({ type: 'cancel', queryId: this.sequence }) } catch {
-        // 忽略
-      }
-    }
+    // 轻量常驻 Worker 正在处理的分片会在完成后自动回到空闲池并唤醒下一次检索
   }
 
   search(shards: SearchShard[], params: SearchRunParams, callbacks: SearchCallbacks) {
@@ -475,7 +472,8 @@ export class SearchEngine {
       callbacks,
     }
     this.current = state
-    this.lastWorkerCount = shards.length
+    const MAX_CONCURRENT_WORKERS = 12
+    this.lastWorkerCount = Math.min(shards.length, MAX_CONCURRENT_WORKERS)
     if (!shards.length) {
       state.finished = true
       callbacks.onProgress?.({ done: 0, total: 0, matched: 0, failed: 0 })
@@ -487,66 +485,132 @@ export class SearchEngine {
       this.current = null
       throw new Error('当前环境不支持 Web Worker')
     }
-    // 每个索引分片启动一个独立 Worker 线程，不限制线程数量
-    shards.forEach((shard) => {
-      const payload = {
-        type: 'search',
-        queryId,
-        shard,
-        mode: params.mode,
-        tokens: params.tokens,
-        filters: params.filters,
-        cache: params.cache,
-      }
-      if (params.cache) {
-        let worker = this.cachedWorkers.get(shard.id)
-        if (!worker) {
+    // 按分片队列调度 Worker，并发上限 12：分片数量很大时不会一次性创建上千个线程
+    const queue = shards.slice()
+    let active = 0
+    const dispatch = () => {
+      if (state.canceled || state.finished) return
+      while (active < MAX_CONCURRENT_WORKERS && queue.length) {
+        const shard = queue.shift()!
+        const payload = {
+          type: 'search',
+          queryId,
+          shard,
+          mode: params.mode,
+          tokens: params.tokens,
+          filters: params.filters,
+          cache: params.cache,
+        }
+        if (params.cache) {
+          let worker: Worker | null = null
+          while (this.cachedIdle.length) {
+            const candidate = this.cachedIdle.pop()!
+            if (this.cachedPool.includes(candidate)) {
+              worker = candidate
+              break
+            }
+          }
+          if (!worker) {
+            if (this.cachedPool.length >= MAX_CONCURRENT_WORKERS) {
+              queue.unshift(shard)
+              return
+            }
+            try {
+              worker = this.createWorker()
+              this.cachedPool.push(worker)
+            } catch {
+              state.done += 1
+              state.failed += 1
+              callbacks.onProgress?.({ done: state.done, total: shards.length, matched: state.matched, failed: state.failed })
+              this.finishIfDone()
+              continue
+            }
+          }
+          const currentWorker = worker
+          active += 1
+          let released = false
+          const release = () => {
+            if (released) return
+            released = true
+            active -= 1
+            dispatch()
+          }
+          currentWorker.onmessage = (event) => {
+            this.handleMessage(event.data)
+            if (!this.cachedIdle.includes(currentWorker) && this.cachedPool.includes(currentWorker)) {
+              this.cachedIdle.push(currentWorker)
+            }
+            if (event.data && event.data.queryId === queryId) {
+              release()
+            } else {
+              const wake = this.wakeDispatch
+              if (wake) wake()
+            }
+          }
+          currentWorker.onerror = () => {
+            this.handleWorkerError(currentWorker, queryId)
+            release()
+          }
+          try {
+            currentWorker.postMessage(payload)
+          } catch {
+            this.handleWorkerError(currentWorker, queryId)
+            release()
+          }
+        } else {
+          let worker: Worker
           try {
             worker = this.createWorker()
+            this.ephemeralWorkers.add(worker)
           } catch {
             state.done += 1
             state.failed += 1
-            return
+            callbacks.onProgress?.({ done: state.done, total: shards.length, matched: state.matched, failed: state.failed })
+            this.finishIfDone()
+            continue
           }
-          this.cachedWorkers.set(shard.id, worker)
-          worker.onmessage = (event) => this.handleMessage(event.data)
-          worker.onerror = () => this.handleWorkerError(worker!)
-        }
-        try {
-          worker.postMessage(payload)
-        } catch {
-          this.handleWorkerError(worker, queryId)
-        }
-      } else {
-        let worker: Worker
-        try {
-          worker = this.createWorker()
-        } catch {
-          state.done += 1
-          state.failed += 1
-          return
-        }
-        this.ephemeralWorkers.add(worker)
-        worker.onmessage = (event) => {
-          try {
-            this.handleMessage(event.data)
-          } finally {
+          active += 1
+          let released = false
+          const release = () => {
+            if (released) return
+            released = true
+            active -= 1
+            dispatch()
+          }
+          worker.onmessage = (event) => {
+            try {
+              this.handleMessage(event.data)
+            } finally {
+              try { worker.terminate() } catch {
+                // 忽略
+              }
+              this.ephemeralWorkers.delete(worker)
+              release()
+            }
+          }
+          worker.onerror = () => {
+            this.handleWorkerError(worker, queryId)
             try { worker.terminate() } catch {
               // 忽略
             }
             this.ephemeralWorkers.delete(worker)
+            release()
+          }
+          try {
+            worker.postMessage(payload)
+          } catch {
+            this.handleWorkerError(worker, queryId)
+            try { worker.terminate() } catch {
+              // 忽略
+            }
+            this.ephemeralWorkers.delete(worker)
+            release()
           }
         }
-        worker.onerror = () => {
-          this.handleWorkerError(worker, queryId)
-        }
-        try {
-          worker.postMessage(payload)
-        } catch {
-          this.handleWorkerError(worker, queryId)
-        }
       }
-    })
+    }
+    this.wakeDispatch = dispatch
+    dispatch()
     callbacks.onProgress?.({ done: state.done, total: shards.length, matched: 0, failed: state.failed })
     this.finishIfDone()
   }
