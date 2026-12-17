@@ -9,6 +9,21 @@ const emit = defineEmits<{
   change: [page: number]
 }>()
 
+const router = useRouter()
+const jumpPage = ref('')
+
+function jumpToPage() {
+  const target = Number.parseInt(String(jumpPage.value).trim(), 10)
+  if (!Number.isFinite(target) || target < 1 || target > props.totalPages) {
+    jumpPage.value = ''
+    return
+  }
+  jumpPage.value = ''
+  if (target === props.currentPage) return
+  if (props.linkFor) router.push(props.linkFor(target))
+  else emit('change', target)
+}
+
 const items = computed<Array<number | 'ellipsis'>>(() => {
   const total = Math.max(1, props.totalPages)
   const current = Math.min(Math.max(1, props.currentPage), total)
@@ -93,5 +108,21 @@ function go(page: number) {
     </template>
 
     <span class="pagination-summary">第 {{ currentPage }} / {{ totalPages }} 页</span>
+
+    <form class="pagination-jump" @submit.prevent="jumpToPage">
+      <label class="visually-hidden" for="pagination-jump-input">跳转到页码</label>
+      <input
+        id="pagination-jump-input"
+        v-model="jumpPage"
+        class="pagination-jump-input"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        :max="totalPages"
+        placeholder="页码"
+        aria-label="跳转到页码"
+      >
+      <button type="submit" class="pagination-btn pagination-jump-btn">跳转</button>
+    </form>
   </nav>
 </template>
