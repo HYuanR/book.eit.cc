@@ -76,11 +76,16 @@ function projectBookForBookSite(book: BookManifest): BookManifest {
   }
 }
 
+// 构建期同一进程会反复调用这些函数渲染上万个页面，必须缓存，避免每次请求都重读全部清单
+let booksCache: BookManifest[] | null = null
+let booksByIdCache: Map<string, BookManifest> | null = null
+
 export function loadBooks(): BookManifest[] {
+  if (booksCache) return booksCache
   const dir = booksDirectory()
   if (!existsSync(dir)) return []
 
-  return readdirSync(dir)
+  booksCache = readdirSync(dir)
     .filter((file) => file.endsWith('.json'))
     .map((file) => projectBookForBookSite(JSON.parse(readFileSync(join(dir, file), 'utf8')) as BookManifest))
     .sort(
@@ -88,10 +93,14 @@ export function loadBooks(): BookManifest[] {
         (a.order ?? 9999) - (b.order ?? 9999)
         || a.title.localeCompare(b.title, 'zh-CN'),
     )
+  return booksCache
 }
 
 export function loadBook(bookId: string): BookManifest | undefined {
-  return loadBooks().find((book) => book.id === bookId)
+  if (!booksByIdCache) {
+    booksByIdCache = new Map(loadBooks().map((book) => [book.id, book]))
+  }
+  return booksByIdCache.get(bookId)
 }
 
 export function toBookSummary(book: BookManifest): BookSummary {
